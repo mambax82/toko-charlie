@@ -3183,6 +3183,84 @@ html.bnav-on #webBaru{bottom:calc(88px + env(safe-area-inset-bottom))}
 .ol-s.salah{background:var(--red-soft);color:var(--red)}
 .card .ol-s{margin:6px 0 0}
 .ol-m{min-height:1.5em;margin-top:10px;font-size:.9rem;font-weight:600;color:var(--red)}
+.ol-m.maju{color:var(--ink2)}
+
+/* ---------- v129: layar HP, diatur untuk mencatat ---------- */
+.hp-s{display:none!important}
+@media(max-width:560px){
+  .hp-s{display:inline-flex!important}
+  .hp-x{display:none!important}
+  .pagehead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .pagehead>div:first-child{flex:1 1 0;min-width:0}
+  .pagehead h1{font-size:1.4rem}
+  .pagehead p{font-size:.84rem;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pagehead.pj{flex-wrap:wrap}
+  .pagehead.pj>div:first-child{display:contents}
+  .pagehead.pj h1{flex:1 1 0;min-width:0}
+  .pagehead.pj p{order:3;flex:1 1 100%;white-space:normal;max-width:none}
+  .pagehead .ph-act{flex:0 0 auto;flex-wrap:nowrap;justify-content:flex-end}
+  .pagehead .ph-act .btn{white-space:nowrap}
+  .hp-lain{width:44px;padding:0!important}
+  .card{border-color:transparent}
+  .grid.g-dash{gap:16px}
+  .wrap>.card,.wrap>.strip,.wrap>.dc-stats{margin-bottom:16px}
+
+  /* Beranda */
+  .ov-angka .nt-h{flex-wrap:nowrap;border-bottom:0;padding-bottom:0}
+  .ov-angka .nt-h .selpill,.wrap>.alat .selpill{font-size:0;gap:0}
+  .ov-angka .jl-top{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:0 14px;padding:4px 0 12px}
+  .ov-angka .jl-v{font-size:1.32rem;letter-spacing:-.03em}
+  .ov-angka .jl-b{border-top:0;padding-top:0;border-left:1px solid var(--line);padding-left:14px}
+  .ov-angka:not(.rinci) .jl-k,.ov-angka:not(.rinci) .jl-t{display:none}
+  .ov-angka .jl-f{flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:0 10px}
+  .ov-angka .jl-f .linkbtn{white-space:nowrap}
+  .ov-angka .nt-h .selpill,.wrap>.alat .selpill{padding-left:0}
+
+  /* Kasir: langsung ke pencarian */
+  [data-page=kasir] .pagehead p,[data-page=ambil] .pagehead p,[data-page=pengingat] .pagehead p{display:none}
+  [data-page=kasir] .kc:has(.kc-0){display:none}
+  .ku{padding:12px}
+  .ku-lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* pilihan berangka jadi satu baris yang bisa digeser */
+  .wrap>.dc-stats{display:flex;gap:6px;overflow-x:auto;background:none;border:0;border-radius:0;scrollbar-width:none;margin:0 -12px 12px;padding:2px 12px}
+  .wrap>.dc-stats::-webkit-scrollbar{display:none}
+  .wrap>.dc-stats>.dc-stat,.wrap>.dc-stats>.dc-stat.on{flex:0 0 auto;flex-direction:row;align-items:center;gap:7px;min-height:44px;padding:8px 13px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:#fff;box-shadow:none}
+  .wrap>.dc-stats>.dc-stat.on{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .wrap>.dc-stats .l{font-size:.88rem;white-space:nowrap}
+  .wrap>.dc-stats .v{font-size:.95rem;margin:0}
+  .wrap>.dc-stats .s2{display:none}
+  .wrap>.alat{flex-wrap:nowrap}
+  .wrap>.alat .cr{flex:1 1 0}
+  .wrap>.alat .selpill{flex:0 1 150px;min-width:0}
+  .wrap>.alat .selpill select{max-width:100%;min-width:0;text-overflow:ellipsis}
+  /* lebih dari satu pilihan: kolom cari satu baris sendiri, judul pilihannya tampil */
+  .wrap>.alat:has(>:nth-child(3)){flex-wrap:wrap}
+  .wrap>.alat:has(>:nth-child(3))>.cr{flex:1 1 100%}
+  .wrap>.alat:has(>:nth-child(3))>.selpill{flex:1 1 0;font-size:.82rem;gap:6px;padding-left:10px}
+  .sr-p>.stk-gbar{grid-column:1/-1;margin:0}
+
+  /* Stok: nama, harga, jumlah */
+  .plist .prow .pmeta{display:none}
+  .plist .prow{padding:10px 0;row-gap:2px}
+  .stk-n .stk-d:nth-of-type(n+4){display:none}
+  .card>.stk-sum{display:grid;gap:4px}
+
+  /* Laporan */
+  .lr-m button{padding-left:4px;padding-right:4px}
+
+  /* Scaffolding: rincian lengkap muncul saat baris diketuk */
+  [data-page=scaff] .strip.n3{--n:3}
+  [data-page=scaff] .strip.n3>:first-child{grid-column:auto}
+  [data-page=scaff] .strip.n3>*{border-top:0!important;padding:10px 11px}
+  [data-page=scaff] .strip.n3>:nth-child(n+2){border-left:1px solid var(--line)}
+  [data-page=scaff] .strip.n3 .s,[data-page=scaff] .strip.n3 .tg-b{display:none}
+  [data-page=scaff] .strip.n3 .v{font-size:1.15rem}
+  .sc-card .sc-pr,.sc-card .sc-u,.sc-card>.meta,.sc-card .sc-dt{display:none}
+  .ov-angka .jl-f .linkbtn{display:inline-flex!important;align-items:center;min-height:44px}
+  .sc-hp{display:flex!important;align-items:center;gap:6px;margin-top:4px;font-size:.92rem;color:var(--red)}
+  .sc-ak{margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -3195,7 +3273,7 @@ html.bnav-on #webBaru{bottom:calc(88px + env(safe-area-inset-bottom))}
   <button class="tb-btn" id="tbCari" onclick="cariModal('')" aria-label="Cari barang, pelanggan, nota" title="Cari cepat (/)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tbt">Cari barang, pelanggan, nota</span></button>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
-<footer class="app-foot">Toko Charlie POS · versi 128</footer>
+<footer class="app-foot">Toko Charlie POS · versi 129</footer>
 <nav class="bnav" id="bnav" aria-label="Menu bawah"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="modal-bk" id="modalBk"><div class="modal" id="modalBox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -3612,7 +3690,8 @@ function olMasukModal(){
   <div class="btnrow"><button type="submit" id="ol_b" class="btn orange">Masuk</button><button type="button" class="btn ghost" onclick="closeModal()">Batal</button></div></form>
   <button type="button" class="linkbtn" onclick="olLupa()">Lupa password</button>`);
 }
-const olPesan=t=>{const m=document.getElementById('ol_m');if(m)m.textContent=t;const b=document.getElementById('ol_b');if(b)b.disabled=false};
+const olMaju=t=>{const m=document.getElementById('ol_m');if(m){m.classList.add('maju');m.textContent=t}};
+const olPesan=t=>{const m=document.getElementById('ol_m');if(m){m.classList.remove('maju');m.textContent=t}const b=document.getElementById('ol_b');if(b)b.disabled=false};
 function olSalah(e){const c=e.code||'';
   return /invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)?'Email atau password salah.':/too-many/.test(c)?'Terlalu banyak mencoba. Tunggu beberapa menit.':/user-disabled/.test(c)?'Akun ini sudah dimatikan.':
     /permission-denied|unauthenticated/.test(c)?'Akun ini belum diizinkan. Periksa Rules di Firebase.':/not-found/.test(c)?'Database belum ditemukan di Firebase.':/unavailable|network|deadline/.test(c)?'Tidak ada internet, atau sambungan terlalu lambat. Coba lagi.':'Gagal masuk ('+(c||e.message)+').'}
@@ -3623,7 +3702,7 @@ async function olLupa(){
 async function olMasuk(){
   const e=document.getElementById('ol_e').value.trim(),p=document.getElementById('ol_p').value,b=document.getElementById('ol_b');
   if(!e||!p)return olPesan('Isi email dan password.');
-  b.disabled=true;document.getElementById('ol_m').textContent='Menghubungkan...';
+  b.disabled=true;olMaju('Menghubungkan...');
   try{
     await olMuat();await olWaktu(OLJ.masuk(e,p),40000);
     if(olOn()){closeModal();olSt('kirim');if(!OL.siap)olNyala();else{olSambung();olNanti(100)}return}
@@ -3652,7 +3731,7 @@ async function olUnggah(){
 }
 /* perangkat kedua dan seterusnya */
 async function olAmbil(){
-  const S=await OLJ.semua(n=>{const m=document.getElementById('ol_m');if(m)m.textContent='Mengambil data: '+n+' catatan...'});
+  const S=await OLJ.semua(n=>olMaju('Mengambil data toko: '+n.toLocaleString('id-ID')+' catatan. Biarkan terbuka.'));
   const ada=new Set(S.map(x=>x.d)),unik=[];
   olKunci().filter(k=>/^pos3_(tx|cicilan|prod)$/.test(k)).forEach(k=>olPecah(k,localStorage.getItem(k)).forEach(e=>{if(!ada.has(e.d))unik.push(e)}));
   window._olS=S;
@@ -4538,6 +4617,7 @@ function render(){
   app.dataset.page=page==='kasir'&&kStep==='pay'?'kasirpay':page==='stok'?'stok-'+stokSub:page;
   const _html=backupBanner()+((page==='cicilan'||page==='ambil')&&typeof cicAmbNav==='function'?cicAmbNav():'')+{overview:vOverview,kasir:vKasir,scaff:vScaffPage,stok:vStok,cicilan:vCicilan,customer:vCustomer,laporan:vLaporan,data:vData,pengingat:vPengingat,ambil:vAmbil}[page]();
   if(typeof appIsi==='function')appIsi(app,_html);else app.innerHTML=_html;   /* v109 */
+  if(typeof hpKepala==='function')hpKepala(app);
   if(fk&&!document.getElementById('modalBk').classList.contains('show')){
     const B=document.getElementById(fk.box);
     if(typeof aksesKontrol==='function')aksesKontrol(B);
@@ -17912,6 +17992,23 @@ Object.assign(IC_PATH,{
   tanya:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.8-1.1 1.6"/><path d="M12 16.6h.01"/>'
 });
 
+/* ---------- v129: layar HP ---------- */
+/* Di HP kepala halaman satu baris: judul, satu tombol utama, dan titik tiga berisi tombol lainnya. */
+const hpLayar=()=>window.innerWidth<=560;
+function hpKepala(app){
+  if(!hpLayar())return;
+  app.querySelectorAll('.pagehead p').forEach(p=>{if(p.textContent.length>44)p.closest('.pagehead').classList.add('pj')});
+  app.querySelectorAll('.pagehead .ph-act').forEach(a=>{
+    if(a.querySelector('.hp-lain'))return;
+    const L=[...a.children].filter(b=>b.classList.contains('ghost')&&!b.dataset.tetap&&b.getAttribute('onclick'));if(!L.length)return;
+    const isi=L.map(b=>({h:b.innerHTML,on:b.getAttribute('onclick')}));L.forEach(b=>b.remove());
+    const m=document.createElement('button');m.type='button';m.className='btn ghost hp-lain';m.setAttribute('aria-label','Pilihan lain');m.innerHTML=ic('more',20);
+    m.onclick=()=>openModal(`<h2>Pilihan lain</h2><div class="sheet-list">${isi.map(x=>`<button type="button" onclick="closeModal();${x.on.replace(/"/g,'&quot;')}">${x.h}</button>`).join('')}</div>`);
+    a.append(m);
+  });
+}
+let jlRinci=false;
+
 /* ---------- Beranda ---------- */
 /* Penjualan: hari ini dan bulan ini berdampingan, angka penuh. Khusus pemilik (own) saat mode staf. */
 function ovJual(mk){
@@ -17924,7 +18021,7 @@ function ovJual(mk){
   const hr=isNow?rangeAgg(todayStr(),todayStr()):null,net=cur.omzet-cur.expense-(cur.refund||0);
   const tg=targetOmzet(),tT=BRANCHES.reduce((x,b)=>x+(+tg[b]||0),0),pc=tT?Math.round(cur.omzet/tT*100):0;
   const lap="lapMode='bulan';lapView='ringkas';lapTab='semua';go('laporan')";
-  return `<section class="card span12 ov-angka jl own" aria-labelledby="ovAngkaJ">
+  return `<section class="card span12 ov-angka jl own${jlRinci?' rinci':''}" aria-labelledby="ovAngkaJ">
     <div class="nt-h"><h2 id="ovAngkaJ">Penjualan</h2>
       <label class="selpill">Bulan<select onchange="selMonth=this.value;render()">${allMonthsInData().map(m=>`<option value="${m}" ${m===mk?'selected':''}>${monthLabel(m)}</option>`).join('')}</select></label></div>
     <div class="jl-top">
@@ -17938,7 +18035,7 @@ function ovJual(mk){
       <div><div class="l">Pengeluaran</div><div class="v">${fmtRpS(cur.expense)}</div></div>
       <div><div class="l">Netto kas</div><div class="v ${net<0?'neg':''}">${fmtRpS(net)}</div></div>
     </div>
-    <div class="jl-f"><button type="button" class="linkbtn" onclick="jjHariModal()">Riwayat hari ini</button><button type="button" class="linkbtn" onclick="${lap}">Laporan lengkap</button></div>
+    <div class="jl-f"><button type="button" class="linkbtn hp-s" aria-expanded="${jlRinci}" onclick="jlRinci=!jlRinci;render()">${jlRinci?'Tutup rincian':'Rincian'}</button><button type="button" class="linkbtn" onclick="jjHariModal()">Riwayat hari ini</button><button type="button" class="linkbtn" onclick="${lap}">Laporan lengkap</button></div>
   </section>`;
 }
 /* Perlu ditindak: tagihan, pengingat, dan pengambilan dalam satu kartu dengan tiga tab. Tab pertama yang ada isinya terbuka
@@ -18156,7 +18253,7 @@ function vKasirPay(){
   const lainBuka=!!(kPay.titip||kPay.cust||kPay.phone||kPay.alamat||kPay.ket||window._payLain);
   return `
   <div class="pagehead"><div><h1>Pembayaran</h1><p>${cartCount()} barang</p></div>
-    <div class="ph-act"><button type="button" class="btn ghost" onclick="payPelanggan()">Tunjukkan ke pelanggan</button><button type="button" class="btn ghost" onclick="kStep='add';render()">${ic('chevL')} Ubah barang</button></div></div>
+    <div class="ph-act"><button type="button" class="btn ghost" onclick="payPelanggan()">Tunjukkan ke pelanggan</button><button type="button" class="btn ghost" data-tetap="1" onclick="kStep='add';render()">${ic('chevL')} Ubah barang</button></div></div>
   <div class="by-g">
     <div class="card by-k"><div class="nt-h"><h2>Belanjaan</h2></div>
       <div class="pay-brg pay-list" role="list" aria-label="Barang yang dibeli" style="margin:0">
@@ -18210,9 +18307,11 @@ function scaffActiveCard(t){
   return `<div class="sc-card ${merah?'merah':kuning?'kuning':(typeof hrhScaffHariIni==='function'&&hrhScaffHariIni(t))?'hariini':''}">
     <div class="sc-top" onclick="scaffDetailModal('${t.id}')">
       <div><div class="sc-nm">${esc(t.customer||'-')} <span>${x.sets} set${(t.papan||0)>0?' + '+t.papan+' papan':''}</span></div>
-        <div class="sc-tg">${fmtTglS(t.startDate)} ${t.startTime||''} s/d ${fmtTglS(t.plannedReturn)}${t.jenisSewa?' \u00b7 '+esc(t.jenisSewa):''}${t.rentalNum?' \u00b7 '+esc(t.rentalNum):''}</div></div>
+        <div class="sc-tg hp-s">Kembali ${fmtTglS(t.plannedReturn)}${t.jenisSewa?', '+esc(t.jenisSewa):''}</div><div class="sc-tg hp-x">${fmtTglS(t.startDate)} ${t.startTime||''} s/d ${fmtTglS(t.plannedReturn)}${t.jenisSewa?' \u00b7 '+esc(t.jenisSewa):''}${t.rentalNum?' \u00b7 '+esc(t.rentalNum):''}</div></div>
       <span class="badge ${x.lvl}">${x.lb}</span>
     </div>
+    ${!((+t.deposit||0)>0)&&!t.tanpaJaminan?`<div class="sc-hp hp-s">Jaminan <button type="button" class="linkbtn" onclick="scJaminanModal('${t.id}')">belum dicatat</button></div>`:''}
+    ${x.sisa>0&&!x.terjadwal?`<div class="sc-hp hp-s">Kurang bayar <b class="mn">${fmtRp(x.sisa)}</b></div>`:''}
     ${x.terjadwal?'':`<div class="sc-pr"><span class="tg-b ${merah?'r':kuning?'a':''}" aria-hidden="true"><i style="width:${pct}%"></i></span><span>hari ke-${x.run} dari ${x.plan}</span></div>`}
     <div class="sc-u">
       <div><div class="l">${!x.a.pre&&x.dibayar<=0?'Sewa':'Dibayar'}</div><div class="v">${!x.a.pre&&x.dibayar<=0?'dipotong jaminan':fmtRp(x.dibayar)}</div></div>
@@ -18223,7 +18322,7 @@ function scaffActiveCard(t){
     <div class="sc-ak">
       ${bayar?`<button type="button" class="btn dark sm" onclick="scaffBayarModal('${t.id}')">Terima bayar</button>`:''}
       <button type="button" class="btn ghost sm" onclick="finishScaffModal('${t.id}')">Selesaikan</button>
-      <button type="button" class="btn ghost sm" onclick="scaffDetailModal('${t.id}')">Detail</button>
+      <button type="button" class="btn ghost sm sc-dt" onclick="scaffDetailModal('${t.id}')">Detail</button>
       <button type="button" class="btn ghost sm mr" onclick="scaffMoreModal('${t.id}')" aria-label="Aksi lain untuk sewa ${esc(t.customer||'')}">${ic('more')}</button>
     </div>
   </div>`;
@@ -18267,7 +18366,7 @@ function stokSaringan(jl,ml){
   const urut=`<label class="selpill">Urutkan<select onchange="const v=this.value.split('|');stokSort={k:v[0],d:+v[1]};render()">${STOK_SORTS.filter(x=>!(kunci&&(x[0]==='untung'||x[0]==='margin'||x[0]==='modal'))).map(([k,d,lb])=>`<option value="${k}|${d}" ${stokSort.k===k&&stokSort.d===d?'selected':''}>${lb}</option>`).join('')}</select></label>`;
   return {n:on.length,
     tombol:`<button type="button" class="jbtn${stokSaringBuka||on.length?' active':''}" aria-expanded="${stokSaringBuka}" aria-controls="stokSaring" onclick="stokSaringBuka=!stokSaringBuka;render()">${ic('saring',16)} Saring${on.length?`<span class="sr-n">${on.length}</span>`:''}</button>`,
-    panel:stokSaringBuka?`<div class="sr-p" id="stokSaring">${pilih('Jenis',stokJenis,jl,'stokJenis')}${pilih('Merk',stokMerk,ml,'stokMerk')}${supFilterPill()}${stokUntPill()}${stokLakuPill()}${urut}<label class="selpill">Tampilan<select aria-label="Susunan daftar" onchange="stokGrupSet(this.value==='1')"><option value="1" ${stokGrupOn?'selected':''}>Per jenis</option><option value="0" ${stokGrupOn?'':'selected'}>Tanpa kelompok</option></select></label></div>`:'',
+    panel:stokSaringBuka?`<div class="sr-p" id="stokSaring">${hpLayar()&&typeof stokGrupBar==='function'?stokGrupBar(stokFilteredU()):''}${pilih('Jenis',stokJenis,jl,'stokJenis')}${pilih('Merk',stokMerk,ml,'stokMerk')}${supFilterPill()}${stokUntPill()}${stokLakuPill()}${urut}<label class="selpill">Tampilan<select aria-label="Susunan daftar" onchange="stokGrupSet(this.value==='1')"><option value="1" ${stokGrupOn?'selected':''}>Per jenis</option><option value="0" ${stokGrupOn?'':'selected'}>Tanpa kelompok</option></select></label></div>`:'',
     aktif:on.length||stokQ.trim()?`<div class="sr-on" role="group" aria-label="Saringan yang dipakai">${on.map(o=>`<button type="button" onclick="${o.lepas};stokShowAll=false;render()" aria-label="Lepas saringan ${esc(o.teks)}">${esc(o.teks)} ${ic('x',14)}</button>`).join('')}<button type="button" class="smua" onclick="stokBersih()">Hapus semua</button></div>`:''};
 }
 function vStok(){
@@ -18303,6 +18402,8 @@ function vStokProduk(){
         <td class="num own">${untungSel(p)}</td>
         <td class="ib-td">${ibSel(p)}</td>
         <td class="num">${stokSel(p)}</td></tr>`;
+  const hp=hpLayar(),dept=`<div class="subtabs scroll">${DEPTS.map(d=>`<button type="button" class="${stokDept===d?'on':''}" onclick="stokDept='${d}';stokJenis='';stokMerk='';stokJenisOpen=false;stokMerkOpen=false;stokShowAll=false;render()">${DEPT_LABEL[d]} <span class="n">${nDept[d]}</span></button>`).join('')}</div>`;
+  const cekH=cek.length?`<div class="card cek"><h2>Perlu dicek (${cek.length})</h2>${cek.join('')}</div>`:'',nilaiH=`<div class="stk-sum own"><span>Modal stok <b class="mn">${fmtRp(nM)}</b></span><span>Kalau terjual semua <b class="mn">${fmtRp(nJ)}</b></span></div>`;
   return `
   <div class="pagehead"><div><h1>Stok</h1><p>${list.length} barang, ${unit.toLocaleString('id-ID')} pcs di ${DEPT_LABEL[stokDept]}</p></div>
     <div class="ph-act">
@@ -18311,19 +18412,19 @@ function vStokProduk(){
       <button type="button" class="btn dark" onclick="prodModal()">${ic('plus')} Produk</button></div>
   </div>
   ${cmpPill()}
-  <div class="subtabs scroll">${DEPTS.map(d=>`<button type="button" class="${stokDept===d?'on':''}" onclick="stokDept='${d}';stokJenis='';stokMerk='';stokJenisOpen=false;stokMerkOpen=false;stokShowAll=false;render()">${DEPT_LABEL[d]} <span class="n">${nDept[d]}</span></button>`).join('')}</div>
+  ${hp?'':dept}
   <div class="alat stk-f"><div class="cr"><input id="stok_q" placeholder="Cari nama, kode, jenis, merk" aria-label="Cari produk" value="${esc(stokQ)}" oninput="stokQ=this.value;stokShowAll=false;renderSoon('stok_q')"></div>${S.tombol}</div>
-  ${S.panel}${S.aktif}${typeof stokLainHtml==='function'?stokLainHtml():''}
-  ${cek.length?`<div class="card cek"><h2>Perlu dicek (${cek.length})</h2>${cek.join('')}</div>`:''}
+  ${hp?dept:''}${S.panel}${S.aktif}${typeof stokLainHtml==='function'?stokLainHtml():''}
+  ${hp?'':cekH}
   <div class="card stk-k">
     ${!list.length?`<div class="empty">${filtered?'Tidak ada barang yang cocok dengan saringan.':'Belum ada barang di departemen ini'}${stokQ.trim()?`<br><button type="button" class="btn ghost sm" onclick="dcAddModal({nama:stokQ.trim(),dept:stokDept,manual:true})">${ic('plus')} Catat \u201c${esc(stokQ.trim())}\u201d di Barang dicari</button>`:''}</div>`
-    :`<div class="stk-atas"><div class="stk-sum own"><span>Modal stok <b class="mn">${fmtRp(nM)}</b></span><span>Kalau terjual semua <b class="mn">${fmtRp(nJ)}</b></span></div>${typeof stokGrupBar==='function'?stokGrupBar(list):''}</div>
+    :`${hp?'':`<div class="stk-atas">${nilaiH}${typeof stokGrupBar==='function'?stokGrupBar(list):''}</div>`}
       ${narrow?stokListNarrow(rows):`<div class="tblwrap stk-w"><table class="tbl stk">
       <tr>${thSort('nama','Barang')}${thSort('modal','Modal',1,'','own')}${thSort('jual','Jual',1)}${thSort('untung','Untung',1,'Untung per pcs','own')}${thSort('laku','Laku 90 hari',0,'Urutkan menurut penjualan 90 hari')}${thSort('stok','Stok',1)}</tr>
       ${(typeof lzRows==='function'?lzRows:(l,f)=>l.map(f).join(''))(rows,tr)}</table></div>`}`}
     ${list.length>LIM?`<div class="btnrow" style="align-items:center"><span class="hint" style="margin:0">${stokShowAll?'Menampilkan semua '+list.length+' barang':'Menampilkan '+LIM+' dari '+list.length}</span>
       <button type="button" class="btn ghost sm" onclick="stokShowAll=!stokShowAll;render()">${stokShowAll?'Tampilkan '+LIM+' saja':'Tampilkan semua ('+list.length+')'}</button></div>`:''}
-  </div>`;
+  </div>${hp?cekH+(list.length?`<div class="card">${nilaiH}</div>`:''):''}`;
 }
 
 /* ---------- Cicilan ---------- */
@@ -18379,10 +18480,10 @@ function vCicilan(){
   const saring=!!(q||cicDeptF||cicKindF);
   return `
   <div class="pagehead">
-    <div><h1>Cicilan & tanda jadi</h1><p>${kL('').length+coAll.length} berjalan, sisa <span class="mn">${fmtRp(sum(kL(''))+coSisa)}</span>${noteDue?`. <b class="tx-a">${noteDue} pengingat hari ini</b>`:''}</p></div>
+    <div><h1>${hpLayar()?'Cicilan':'Cicilan & tanda jadi'}</h1><p>${kL('').length+coAll.length} berjalan, sisa <span class="mn">${(hpLayar()?fmtRpS:fmtRp)(sum(kL(''))+coSisa)}</span>${noteDue?`. <b class="tx-a">${noteDue} pengingat hari ini</b>`:''}</p></div>
     <div class="ph-act"><button type="button" class="btn ghost" onclick="cfAturanModal()">Aturan</button><button type="button" class="btn dark" onclick="addCicModal()">${ic('plus')} Cicilan baru</button></div>
   </div>
-  ${typeof cstLamaBanner==='function'?cstLamaBanner():''}
+  ${!hpLayar()&&typeof cstLamaBanner==='function'?cstLamaBanner():''}
   ${typeof cfBannerHtml==='function'?cfBannerHtml(all):''}
   <div class="dc-stats">${kCard('','Semua berjalan')}${kCard('cicil','Cicilan')}${kCard('pesanan','Pesanan / custom')}${kCard('tahan','Tanda jadi')}</div>
   <div class="alat"><div class="cr"><input id="cic_q" placeholder="Cari nama atau barang" aria-label="Cari cicilan" value="${esc(cicQ)}" oninput="cicQ=this.value;renderSoon('cic_q')"></div>
@@ -18402,7 +18503,7 @@ function vCicilan(){
       ${done.map(c=>brs(c,`Total <span class="mn">${fmtRp(c.totalHarga)}</span>`,'<span class="badge g">Lunas</span>')).join('')}</div>`:''}
   ${batal.length?`<div class="card"><h2>${q?'Dibatalkan yang cocok':'Dibatalkan'} (${batal.length})</h2>
       <div class="sub">Kontrak batal. Uang yang ditahan tetap tercatat sebagai pemasukan, sisanya dikembalikan.</div>
-      ${batal.map(c=>brs(c,`Total <span class="mn">${fmtRp(c.totalHarga)}</span> · batal ${c.cancelDate?fmtTglS(c.cancelDate):'-'} · ditahan <span class="mn">${fmtRp(c.cancelKept||0)}</span> · kembali <span class="mn">${fmtRp(c.cancelReturned||0)}</span>`,'<span class="badge r">Batal</span>')).join('')}</div>`:''}`;
+      ${batal.map(c=>brs(c,`Total <span class="mn">${fmtRp(c.totalHarga)}</span> · batal ${c.cancelDate?fmtTglS(c.cancelDate):'-'} · ditahan <span class="mn">${fmtRp(c.cancelKept||0)}</span> · kembali <span class="mn">${fmtRp(c.cancelReturned||0)}</span>`,'<span class="badge r">Batal</span>')).join('')}</div>`:''}${hpLayar()&&typeof cstLamaBanner==='function'?cstLamaBanner():''}`;
 }
 
 /* ---------- Scaffolding ---------- */
@@ -18581,6 +18682,7 @@ function lapGeser(n){
   else if(lapMode==='bulan'){const L=allMonthsInData().slice().sort(),i=L.indexOf(selMonth)+n;if(L[i])selMonth=L[i]}
   lapOpenDay=null;render();
 }
+let lapSaringBuka=false;
 function lapAtur(ana){
   const months=allMonthsInData(),L=months.slice().sort(),i=L.indexOf(selMonth),hr=todayStr();
   const panah=(n,lb,mati)=>`<button type="button" class="btn ghost sm lr-n" onclick="lapGeser(${n})" aria-label="${lb}" ${mati?'disabled':''}>${ic(n<0?'chevL':'chevR',18)}</button>`;
@@ -18590,12 +18692,13 @@ function lapAtur(ana){
     bulan:()=>panah(-1,'Bulan sebelumnya',i<=0)+`<select aria-label="Pilih bulan" onchange="selMonth=this.value;lapOpenDay=null;render()">${months.map(m=>`<option value="${m}" ${m===selMonth?'selected':''}>${monthLabel(m)}</option>`).join('')}</select>`+panah(1,'Bulan berikutnya',i<0||i>=L.length-1),
     rentang:()=>tgl(lapR1,'lapR1=this.value||lapR1','Dari tanggal',lapR2)+'<span class="lr-sd">sampai</span>'+tgl(lapR2,'lapR2=this.value||lapR2','Sampai tanggal',hr)}[lapMode];
   const T=ana?LAP_TABS.filter(t=>t[0]!=='expense'):LAP_TABS,tab=ana&&lapTab==='expense'?'semua':lapTab;
+  const lain=(tab!=='semua'?1:0)+(!ana&&lapCmp?1:0),hp=hpLayar(),buka=!hp||lapSaringBuka||lain;
   return `<div class="lr-set">
     <div class="seg lr-m" role="group" aria-label="Jenis periode">${[['hari','Harian'],['minggu','Mingguan'],['bulan','Bulanan'],['rentang','Rentang']].map(([id,lb])=>`<button type="button" class="${lapMode===id?'on':''}" aria-pressed="${lapMode===id}" onclick="lapMode='${id}';lapOpenDay=null;lapSelDay=null;render()">${lb}</button>`).join('')}</div>
-    <div class="lr-p">${P()}</div>
+    <div class="lr-p">${P()}${hp?`<button type="button" class="btn ghost sm lr-n" aria-label="Saring laporan" aria-expanded="${!!buka}" onclick="lapSaringBuka=!lapSaringBuka;render()">${ic('saring',18)}</button>`:''}</div>
     ${lapMode==='rentang'?`<div class="lr-c">${[7,14,30].map(n=>`<button type="button" class="chip${lapR2===hr&&lapR1===addDays(hr,1-n)?' on':''}" onclick="lapR2=todayStr();lapR1=addDays(lapR2,${1-n});render()">${n} hari terakhir</button>`).join('')}</div>`:''}
-    <div class="lr-c"><label class="selpill${tab!=='semua'?' on':''}">Bagian<select onchange="lapTab=this.value;lapOpenDay=null;render()">${T.map(([id,lb])=>`<option value="${id}" ${tab===id?'selected':''}>${lb}</option>`).join('')}</select></label>
-      ${ana?'':`<button type="button" class="jbtn${lapCmp?' active':''}" aria-pressed="${!!lapCmp}" onclick="lapToggleCmp()">Bandingkan 2 periode</button>`}</div>
+    ${buka?`<div class="lr-c"><label class="selpill${tab!=='semua'?' on':''}">Bagian<select onchange="lapTab=this.value;lapOpenDay=null;render()">${T.map(([id,lb])=>`<option value="${id}" ${tab===id?'selected':''}>${lb}</option>`).join('')}</select></label>
+      ${ana?'':`<button type="button" class="jbtn${lapCmp?' active':''}" aria-pressed="${!!lapCmp}" onclick="lapToggleCmp()">Bandingkan 2 periode</button>`}</div>`:''}
   </div>`;
 }
 function vLaporan(){
@@ -20692,8 +20795,13 @@ function foldPasang(){
 (function(){const _r=render;render=function(){const x=_r.apply(this,arguments);try{foldPasang()}catch(e){console.warn('fold',e)}return x};try{foldPasang()}catch(e){}})();
 
 /* ===================== v107: CATATAN VERSI ===================== */
-const APP_VERSI='128';
+const APP_VERSI='129';
 const CATATAN_VERSI=[
+ {v:'129',tgl:'23 Des 2026',baru:[
+   'Layar HP lebih lega: judul dan tombol utama satu baris, tombol lain ada di titik tiga di kanan atas.',
+   'Di HP, daftar barang dan daftar cicilan langsung terlihat begitu halaman dibuka.',
+   'Beranda di HP: Hari ini dan Bulan ini berdampingan. Untung dan target dibuka kalau perlu.'],
+  uji:['Buka di HP: Kasir, Stok, dan Cicilan. Tampilan tablet tidak berubah.']},
  {v:'128',tgl:'23 Des 2026',baru:[
    'Data online: Redmi, iPhone, dan perangkat lain memakai data yang sama dan sama-sama bisa mencatat.',
    'Tanpa internet jualan tetap jalan. Perubahan disimpan di perangkat, lalu terkirim sendiri begitu tersambung.',
