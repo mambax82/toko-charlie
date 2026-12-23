@@ -3174,6 +3174,15 @@ html.bnav-on #webBaru{bottom:calc(88px + env(safe-area-inset-bottom))}
 @supports (-webkit-touch-callout:none){
   input:not([type=checkbox]):not([type=radio]),select,textarea,.fld .tf select:first-of-type,.fld .tf select:last-of-type,.selpill select{font-size:16px!important}
 }
+
+/* ---------- v128: data online ---------- */
+.ol-s{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:44px;margin-bottom:10px;font-size:.88rem;font-weight:600;color:var(--ink2);line-height:1.4}
+.ol-s>span{flex:1 1 200px}
+.ol-s.tunggu,.ol-s.salah{padding:10px 14px;border-radius:var(--r-md);color:var(--ink)}
+.ol-s.tunggu{background:var(--amber-soft,#FFF4DC)}
+.ol-s.salah{background:var(--red-soft);color:var(--red)}
+.card .ol-s{margin:6px 0 0}
+.ol-m{min-height:1.5em;margin-top:10px;font-size:.9rem;font-weight:600;color:var(--red)}
 </style>
 </head>
 <body>
@@ -3186,7 +3195,7 @@ html.bnav-on #webBaru{bottom:calc(88px + env(safe-area-inset-bottom))}
   <button class="tb-btn" id="tbCari" onclick="cariModal('')" aria-label="Cari barang, pelanggan, nota" title="Cari cepat (/)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tbt">Cari barang, pelanggan, nota</span></button>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
-<footer class="app-foot">Toko Charlie POS · versi 127</footer>
+<footer class="app-foot">Toko Charlie POS · versi 128</footer>
 <nav class="bnav" id="bnav" aria-label="Menu bawah"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="modal-bk" id="modalBk"><div class="modal" id="modalBox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -3230,7 +3239,7 @@ function peranSet(p){
 function peranTanya(){
   if(!hanyaLihat())return peranSet('lihat');
   openModal(`<h2>Pakai perangkat ini untuk jualan?</h2>
-  <div class="sub">Data antar perangkat belum tersambung. Jualan yang dicatat di sini tidak muncul di perangkat lain.</div>
+  <div class="sub">Perangkat ini belum memakai data online. Jualan yang dicatat di sini tidak muncul di perangkat lain.</div>
   <div class="hint">Pakai satu perangkat saja untuk mencatat. Kalau pindah, kirim backup dari perangkat lama dan pulihkan di sini dulu.</div>
   <div class="btnrow"><button type="button" class="btn orange" onclick="closeModal();peranSet('jual')">Ya, pakai jualan</button><button type="button" class="btn ghost" onclick="closeModal()">Batal</button></div>`);
 }
@@ -3257,8 +3266,10 @@ function pilihBackup(){
 function webKabar(){
   if(dataKosong()){
     if(WEB&&iOS&&!terpasang())return `<div class="kabar kb-p"><span class="t"><b>Pasang dulu di layar utama iPhone.</b> Tekan tombol Bagikan di Safari, pilih Tambah ke Layar Utama, lalu buka dari ikonnya. Setelah itu baru masukkan data.</span></div>`;
-    return `<div class="kabar kb-p"><span class="t"><b>Belum ada data di perangkat ini.</b> Kirim backup dari perangkat toko, lalu pilih filenya di sini.</span><button type="button" class="btn dark utama" onclick="pilihBackup()">Pilih file backup</button></div>`;
+    if(olOn())return olBaris();
+    return `<div class="kabar kb-p"><span class="t"><b>Belum ada data di perangkat ini.</b> ${WEB?'Masuk untuk mengambil data toko, atau pilih file backup.':'Kirim backup dari perangkat toko, lalu pilih filenya di sini.'}</span>${WEB?'<button type="button" class="btn dark utama" onclick="olMasukModal()">Masuk</button>':''}<button type="button" class="btn ${WEB?'ghost':'dark utama'}" onclick="pilihBackup()">Pilih file backup</button></div>`;
   }
+  if(olOn())return olBaris();
   if(!hanyaLihat())return '';
   const t=localStorage.getItem('tc_dataDari')||'';
   return `<div class="kabar kb-p"><span class="t"><b>Hanya lihat.</b> ${t?'Data sampai '+new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''} Untuk memperbarui, pilih backup terbaru.</span><button type="button" class="btn ghost sm" onclick="pilihBackup()">Pilih backup</button></div>`;
@@ -3273,6 +3284,452 @@ function webBaru(){
   if(document.getElementById('webBaru'))return;
   const d=document.createElement('div');d.id='webBaru';d.setAttribute('role','status');
   d.innerHTML='<span>Versi baru sudah siap.</span><button type="button" onclick="location.reload()">Pakai sekarang</button>';document.body.append(d);
+}
+</script>
+<script>
+/* ===================== v128: DATA ONLINE =====================
+   App tetap menyimpan dulu di perangkat (pos3_*), jadi jualan jalan tanpa internet. Bagian ini mencocokkan isi
+   perangkat dengan database online di belakang layar.
+   - Tiap catatan (transaksi, barang, cicilan, ...) jadi satu dokumen. Pengaturan jadi satu dokumen per kunci.
+   - "Bayangan" (IndexedDB) = isi terakhir yang sudah sama dengan online. Perubahan = perangkat dibanding bayangan.
+   - Dua perangkat mengubah catatan yang sama: digabung per kolom. Stok dan angka uang dijumlah selisihnya, daftar
+     pembayaran digabung isinya. Lihat olGabung().
+   - Kelompok kiriman disimpan dulu (pend) dengan kode op, supaya kiriman yang diulang tidak dihitung dua kali.
+   - tc_ol_gen naik setiap kali perangkat dan bayangan disamakan. Kalau tertinggal, simpanan browser sempat hilang. */
+const OL_FLAG='tc_ol',OL_GEN='tc_ol_gen',OL_FILE='online-1.js',OL_BATCH=120,OL_MAKS=700000,OL_BANYAK=20;
+const OL_LEWAT=/^pos3_(lastEdit|lastBackup|bkDismiss|snaps|dc_showtgl|kat_lastExport|jamfix_undo|custmerge_undo|ph_.*|scaff|colState|privMode|simpleMode|memo|todos)$/;
+const OL_DAFTAR=new Set(['pos3_tx','pos3_prod','pos3_cicilan','pos3_bundles','pos3_restock_log','pos3_custs','pos3_dicari','pos3_suplier','pos3_pengingat','pos3_ambil','pos3_stoklog','pos3_aktlog','pos3_tutup','pos3_katalog','pos3_hnama']);
+const OL_LOG=/^pos3_(stoklog|aktlog)$/;
+const OL_JUMLAH=new Set(['stoko','sgudang','totalDibayar','sisa','paid','remaining']);
+const OL_MEM={pos3_tx:'tx',pos3_prod:'prod',pos3_cicilan:'cicilan',pos3_bundles:'bundles',pos3_restock_log:'restock'};
+const OL={on:false,akun:undefined,siap:false,B:new Map(),pend:[],Q:new Map(),cur:null,gen:0,st:'mulai',err:'',n:0,maju:'',tahan:null,izin:false,akhir:0,mundur:0,raw:{},kunci:false};
+const olOn=()=>{try{return localStorage.getItem(OL_FLAG)==='1'}catch(e){return false}};
+const olAlat=()=>{let d=localStorage.getItem('tc_ol_alat');if(!d){d=uid();localStorage.setItem('tc_ol_alat',d)}return d};
+
+/* ---------- Gabung tiga arah: asal (terakhir sama), sini (perangkat ini), sana (online) ---------- */
+function olSama(a,b){
+  if(a===b)return true;if(a==null||b==null||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+  const x=Object.keys(a),y=Object.keys(b);return x.length===y.length&&x.every(k=>k in b&&olSama(a[k],b[k]));
+}
+const olObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+function olGab3(a,m,t,k){
+  if(olSama(m,a))return t;if(olSama(t,a))return m;
+  if(OL_JUMLAH.has(k)&&[a,m,t].every(x=>typeof x==='number'))return t+m-a;
+  if(olObj(m)&&olObj(t)){
+    const o=olObj(a)?a:{},r={};
+    for(const q of new Set([...Object.keys(t),...Object.keys(m)])){const v=olGab3(o[q],m[q],t[q],q);if(v!==undefined)r[q]=v}
+    return r;
+  }
+  if(Array.isArray(m)&&Array.isArray(t))return olGabDaftar(Array.isArray(a)?a:[],m,t);
+  return m===undefined?t:m;
+}
+/* Yang punya id dicocokkan lewat id. Yang tidak (riwayat pembayaran) dihitung per isi: dua pembayaran sama dari dua perangkat tetap dua. */
+function olGabDaftar(a,m,t){
+  const id=x=>olObj(x)&&x.id!=null?'i'+x.id:'j'+JSON.stringify(x),kel=L=>{const M=new Map();L.forEach(x=>{const k=id(x);M.has(k)?M.get(k).push(x):M.set(k,[x])});return M};
+  const A=kel(a),Mi=kel(m),out=[],beda=new Map();
+  for(const k of new Set([...A.keys(),...Mi.keys()]))beda.set(k,(Mi.get(k)||[]).length-(A.get(k)||[]).length);
+  const T=kel(t);
+  t.forEach(x=>{const k=id(x),b=beda.get(k)||0;
+    if(b<0&&(k[0]==='j'||olSama(x,A.get(k)[0]))){beda.set(k,b+1);return}
+    out.push(k[0]==='i'&&Mi.has(k)?olGab3((A.get(k)||[])[0],Mi.get(k)[0],x):x)});
+  for(const [k,b] of beda)if(b>0){if(k[0]==='i'&&T.has(k))continue;for(let i=0;i<b;i++)out.push(Mi.get(k)[Mi.get(k).length-b+i])}
+  return out;
+}
+/* untuk satu dokumen; isi berupa teks JSON, null = tidak ada atau dihapus */
+function olGabung(a,m,t){
+  if(m===a)return t;if(t===a)return m;
+  if(m===null)return t;      /* dihapus di sini tapi diubah di sana: yang diubah tidak boleh hilang */
+  if(t===null)return m;
+  let x,y,z;try{y=JSON.parse(m);z=JSON.parse(t);x=a===null?undefined:JSON.parse(a)}catch(e){return m}
+  if(olSama(x,y))return t;if(olSama(x,z))return m;
+  if(a===null&&olSama(y,z))return t;
+  const h=olGab3(x,y,z);return olSama(h,z)?t:olSama(h,y)?m:JSON.stringify(h);
+}
+
+/* ---------- Isi perangkat menjadi dokumen ---------- */
+function olHash(s){let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=(a*33)^c;b=(b*31)^c}return (a>>>0).toString(36)+(b>>>0).toString(36)}
+function olPecah(k,raw){
+  const out=[],nm=k.slice(5);
+  if(OL_DAFTAR.has(k)){
+    let a;try{a=JSON.parse(raw)}catch(e){return out}
+    if(!Array.isArray(a))return out;
+    const pakai=new Map();
+    a.forEach((x,ix)=>{const j=JSON.stringify(x);if(j===undefined||x===null)return;
+      let i=olObj(x)&&x.id!=null?String(x.id):'~'+olHash(j);const c=pakai.get(i)||0;pakai.set(i,c+1);if(c)i+='#'+c;
+      out.push({d:nm+'~'+encodeURIComponent(i),k,i,j,ix,x})});
+    return out;
+  }
+  return [{d:nm+'~_',k,i:'_',j:raw,ix:0,w:1}];
+}
+function olKunci(){const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('pos3_')&&!OL_LEWAT.test(k))a.push(k)}return a}
+/* pengaturan yang isinya bukan JSON (tanggal, kode) dibungkus supaya bisa dibandingkan */
+const olJ=e=>{if(!e.w)return e.j;try{JSON.parse(e.j);return e.j}catch(_){return JSON.stringify({_teks:e.j})}};
+const olBuka=j=>{try{const o=JSON.parse(j);if(olObj(o)&&typeof o._teks==='string'&&Object.keys(o).length===1)return o._teks}catch(e){}return j};
+const olSetara=(a,b)=>{if(a===b)return true;if(a===null||b===null)return false;try{return olSama(JSON.parse(a),JSON.parse(b))}catch(e){return false}};
+
+function olBeda(){
+  const out=[],ada=new Set(),K=new Set(olKunci());
+  for(const b of OL.B.values())K.add(b.k);
+  for(const k of K){
+    const raw=localStorage.getItem(k);
+    if(OL.raw[k]!==undefined&&OL.raw[k]===raw)continue;
+    const n0=out.length;ada.clear();let nLalu=null;const baru=[];
+    const L=raw===null?[]:olPecah(k,raw);
+    for(const e of L){
+      ada.add(e.d);const b=OL.B.get(e.d),j=olJ(e);
+      if(b&&!b.h){if(baru.length){olUrut(baru,nLalu,b.n);baru.length=0}nLalu=b.n;
+        if(!olSetara(b.j,j))out.push({d:e.d,k,i:e.i,base:b.j,mine:j,n:b.n})}
+      else{const o={d:e.d,k,i:e.i,base:null,mine:j,n:0};out.push(o);baru.push(o)}
+    }
+    if(baru.length)olUrut(baru,nLalu,null);
+    for(const [d,b] of OL.B)if(b.k===k&&!b.h&&!ada.has(d))out.push({d,k,i:b.i,base:b.j,mine:null,n:b.n});
+    if(out.length===n0)OL.raw[k]=raw;
+  }
+  const besar=out.filter(x=>x.mine&&x.mine.length>OL_MAKS);if(besar.length)OL.err='Ada '+besar.length+' catatan terlalu besar untuk online';
+  return out.filter(x=>!(x.mine&&x.mine.length>OL_MAKS));
+}
+/* nomor urut supaya susunan daftar sama di semua perangkat; catatan baru disisipkan di antara tetangganya */
+function olUrut(L,a,b){
+  if(a===null&&b===null)L.forEach((x,i)=>x.n=i);
+  else if(b===null)L.forEach((x,i)=>x.n=a+1+i);
+  else if(a===null)L.forEach((x,i)=>x.n=b-L.length+i);
+  else L.forEach((x,i)=>x.n=a+(b-a)*(i+1)/(L.length+1));
+}
+
+/* ---------- Simpanan bayangan (IndexedDB) ---------- */
+let _olDb=null;
+function olIdb(){return _olDb||(_olDb=new Promise((ok,no)=>{const r=indexedDB.open('toko-online',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('b',{keyPath:'d'});r.result.createObjectStore('m')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).catch(e=>{_olDb=null;throw e}))}
+async function olTulisDb(f){const db=await olIdb();return new Promise((ok,no)=>{const t=db.transaction(['b','m'],'readwrite',{durability:'strict'});f(t.objectStore('b'),t.objectStore('m'));t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||new Error('IndexedDB'))})}
+async function olMuatDb(){
+  const db=await olIdb();return new Promise((ok,no)=>{const t=db.transaction(['b','m']),B=t.objectStore('b').getAll(),K=t.objectStore('m').getAllKeys(),V=t.objectStore('m').getAll();
+    t.oncomplete=()=>{const m={};K.result.forEach((k,i)=>m[k]=V.result[i]);ok({b:B.result,m})};t.onerror=()=>no(t.error)});
+}
+const olBay=x=>({d:x.d,k:x.k,i:x.i,j:x.h?null:x.j,h:x.h?1:0,n:x.n,r:x.r||0});
+
+/* ---------- Menulis hasil online ke perangkat ---------- */
+/* L: dokumen dari online. milik=true: balasan kiriman sendiri. Kembali 'tunda' kalau layar sedang dipakai. */
+async function olTerapkan(L,milik){
+  const hitung=()=>{
+    const ub=new Map(),bay=[],P=new Map(OL.pend.map(p=>[p.d,p])),lepas=new Set(),isi={};
+    for(let x of L){
+      if(OL_LEWAT.test(x.k))continue;
+      const b=OL.B.get(x.d),p=P.get(x.d),aku=!!p&&(milik||(x.ops||[]).includes(p.op));
+      if(b&&b.r>=x.r&&!aku)continue;
+      if(b&&b.r>x.r)x={...b};
+      if(!isi[x.k]){const raw=localStorage.getItem(x.k);isi[x.k]=new Map((raw===null?[]:olPecah(x.k,raw)).map(e=>[e.d,olJ(e)]))}
+      const sini=isi[x.k].has(x.d)?isi[x.k].get(x.d):null,sana=x.h?null:x.j,lalu=b&&!b.h?b.j:null;
+      const asal=aku?olGabung(p.base,p.mine,lalu):lalu;
+      const hasil=olSetara(asal,sini)||asal===sini?sana:olGabung(asal,sini,sana);
+      if(aku)lepas.add(x.d);
+      bay.push(olBay(x));
+      if(!(hasil===sini||olSetara(hasil,sini))){if(!ub.has(x.k))ub.set(x.k,[]);ub.get(x.k).push({d:x.d,j:hasil,n:x.n})}
+    }
+    return {ub,bay,lepas};
+  };
+  if(OL.jr){await olTulisDb((b,m)=>m.delete('jurnal'));OL.jr=false}   /* sisa jurnal yang batal dipakai */
+  let h=hitung();if(!h.bay.length&&!h.lepas.size)return 'sama';
+  if(h.ub.size){
+    if(olSibuk())return 'tunda';
+    OL.jr=true;await olTulisDb((b,m)=>m.put({gen:OL.gen+1,bay:h.bay,lepas:[...h.lepas]},'jurnal'));
+    if(olSibuk())return 'tunda';
+    const h2=hitung();   /* selama menunggu, orang bisa saja menyimpan sesuatu */
+    if(h2.bay.length!==h.bay.length)return 'tunda';
+    h=h2;
+  }
+  if(typeof tabStale==='function'&&tabStale())return 'tunda';
+  if(h.ub.size&&!olPasang(h.ub))return 'penuh';
+  OL.gen++;localStorage.setItem(OL_GEN,String(OL.gen));
+  h.bay.forEach(x=>OL.B.set(x.d,x));OL.pend=OL.pend.filter(p=>!h.lepas.has(p.d));
+  const gen=OL.gen,pend=OL.pend.slice(),cur=OL.cur;
+  await olTulisDb((b,m)=>{h.bay.forEach(x=>b.put(x));m.put(gen,'gen');m.put(pend,'pend');m.put(cur,'cur');m.delete('jurnal')});OL.jr=false;
+  if(h.ub.size)olGambar();
+  return 'ok';
+}
+function olPasang(ub){
+  const lama={},baru={};
+  for(const [k,U] of ub){
+    lama[k]=localStorage.getItem(k);
+    if(!OL_DAFTAR.has(k)){baru[k]=U[0].j===null?null:olBuka(U[0].j);continue}
+    const L=lama[k]===null?[]:olPecah(k,lama[k]).map(e=>({d:e.d,x:e.x})),P=new Map(L.map((e,i)=>[e.d,i])),tambah=[];
+    U.forEach(u=>{const i=P.get(u.d);if(i!==undefined)L[i].x=u.j===null?undefined:JSON.parse(u.j);else if(u.j!==null)tambah.push({d:u.d,x:JSON.parse(u.j),n:u.n})});
+    const ada=L.filter(e=>e.x!==undefined),no=e=>{const b=OL.B.get(e.d);return b?b.n:null};
+    tambah.sort((a,b)=>a.n-b.n||(a.d<b.d?-1:1));
+    tambah.forEach(e=>{let p=ada.length;while(p>0){const q=ada[p-1],m=q.n!==undefined?q.n:no(q);if(m!==null&&m<=e.n)break;p--}
+      if(p===0&&!ada.some(q=>(q.n!==undefined?q.n:no(q))!==null))p=ada.length;ada.splice(p,0,e)});
+    baru[k]=JSON.stringify(ada.map(e=>e.x));
+  }
+  _peranBuka=true;_olTulis=true;
+  try{for(const k in baru)baru[k]===null?localStorage.removeItem(k):localStorage.setItem(k,baru[k])}
+  catch(e){for(const k in lama)try{lama[k]===null?localStorage.removeItem(k):localStorage.setItem(k,lama[k])}catch(_){}
+    OL.err='Penyimpanan perangkat penuh';OL.st='galat';return false}
+  finally{_peranBuka=false;_olTulis=false}
+  for(const k in baru)if(OL_MEM[k])olIngatan(OL_MEM[k],JSON.parse(baru[k]||'[]'));
+  if(typeof supReset==='function')supReset();if(typeof anaReset==='function')anaReset();
+  touchDB();return true;
+}
+/* objek lama di ingatan dipakai lagi supaya bagian layar yang memegangnya ikut terbarui */
+function olIngatan(k,a){
+  const D=DB[k]||(DB[k]=[]),M=new Map(D.filter(x=>x&&x.id!=null).map(x=>[x.id,x]));
+  const b=a.map(x=>{const l=x&&x.id!=null?M.get(x.id):null;if(!l)return x;M.delete(x.id);if(!olSama(l,x)){for(const q in l)if(!(q in x))delete l[q];Object.assign(l,x)}return l});
+  D.length=0;for(let i=0;i<b.length;i+=5000)D.push(...b.slice(i,i+5000));
+}
+let _olTulis=false,_olKetik=0,_olPerluGambar=false;
+addEventListener('input',()=>_olKetik=Date.now(),true);
+function olJendela(){const b=document.getElementById('modalBk');return !!(b&&b.classList.contains('show'))}
+function olIsian(){const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='radio'&&Date.now()-_olKetik<20000)}
+const olSibuk=()=>olJendela();
+function olGambar(){
+  if(olJendela()||olIsian()||(typeof CART!=='undefined'&&CART.length&&page==='kasir')||(typeof OPN!=='undefined'&&OPN)){_olPerluGambar=true;return}
+  _olPerluGambar=false;render();
+}
+
+/* ---------- Putaran kerja ---------- */
+let _olJalan=false,_olLagi=false,_olT=null;
+function olNanti(ms){clearTimeout(_olT);_olT=setTimeout(olKerja,ms)}
+const olWaktu=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Object.assign(new Error('lama'),{code:'unavailable'})),ms))]);
+async function olKerja(){
+  if(!OL.on||!OL.siap||!OL.kunci)return;
+  if(_olJalan){_olLagi=true;return}
+  _olJalan=true;let ulang=0;
+  try{
+    for(;;){
+      _olLagi=false;
+      if(typeof tabStale==='function'&&tabStale())break;
+      if(OL.Q.size){
+        const L=[...OL.Q.values()],r=await olTerapkan(L,false);
+        if(r==='tunda'||r==='penuh'){ulang=1500}
+        else{L.forEach(x=>{if(OL.Q.get(x.d)===x)OL.Q.delete(x.d)});if(!OL.Q.size)await olCur()}
+        if(r==='penuh')break;
+      }
+      if(!OL.akun||OL.st==='tolak'){OL.n=olBeda().length;olSt(OL.st);break}
+      if(!OL.pend.length){
+        OL.err='';const B=olBeda();OL.n=B.length;
+        if(!B.length){if(!OL.err)olSt('aman');else olSt('galat');OL.mundur=0;if(olAwal())await olAwalSelesai();break}
+        const hapus=B.filter(x=>x.mine===null&&!OL_LOG.test(x.k));
+        if(hapus.length>OL_BANYAK&&!OL.izin){OL.tahan=hapus.length;olSt('tahan');break}
+        OL.tahan=null;OL.pend=B.slice(0,OL_BATCH).map(x=>({...x,op:uid()}));
+        const p=OL.pend.slice();await olTulisDb((b,m)=>m.put(p,'pend'));
+      }else OL.n=Math.max(OL.n,OL.pend.length);
+      if(navigator.onLine===false){olSt('luring');break}
+      olSt('kirim');
+      const R=await olWaktu(OLJ.tulis(OL.pend,olGabung,olAlat()),45000);
+      const r=await olTerapkan(R,true);
+      if(r==='tunda'||r==='penuh'){ulang=1500;OL.R=R;break}
+      OL.pend=[];const p=[];await olTulisDb((b,m)=>m.put(p,'pend'));OL.mundur=0;OL.akhir=Date.now();localStorage.setItem('tc_ol_akhir',String(OL.akhir));
+      OL.n=Math.max(0,OL.n-R.length);
+    }
+  }catch(e){
+    if(/permission-denied|unauthenticated/.test(e.code||''))olSt('tolak');
+    else if(/unavailable|deadline|aborted|failed-precondition|network|cancelled/.test(e.code||'')||navigator.onLine===false)olSt('luring');
+    else if(/resource-exhausted/.test(e.code||'')){OL.err='Jatah gratis hari ini habis. Dilanjutkan otomatis besok';olSt('galat')}
+    else{console.warn('online',e);OL.err='Belum bisa menyimpan online';olSt('galat')}
+    OL.mundur=Math.min(120000,(OL.mundur||2500)*2);ulang=OL.mundur;
+  }
+  _olJalan=false;
+  if(_olLagi)olNanti(300);else if(ulang)olNanti(ulang);
+  if(_olPerluGambar)olGambar();
+}
+async function olCur(){const c=OL.curBaru;if(!c)return;OL.cur=c;await olTulisDb((b,m)=>m.put(c,'cur'))}
+function olDengar(){
+  if(OL.henti){OL.henti();OL.henti=null}
+  const c=OL.cur?[OL.cur[0]-120,0]:null;
+  OL.henti=OLJ.dengar(c,a=>{
+    a.forEach(x=>{const l=OL.Q.get(x.d);if(!l||l.r<=x.r)OL.Q.set(x.d,x);const u=x.u;if(u&&(!OL.curBaru||u[0]>OL.curBaru[0]||(u[0]===OL.curBaru[0]&&u[1]>OL.curBaru[1])))OL.curBaru=u});
+    olNanti(50);
+  },e=>{OL.henti=null;if(/permission-denied|unauthenticated/.test(e.code||''))olSt('tolak');else setTimeout(()=>{if(OL.on&&OL.akun&&!OL.henti)olDengar()},15000)});
+}
+(function(){
+  const P=Storage.prototype,s=P.setItem,h=P.removeItem;
+  const cek=(o,k)=>{if(OL.on&&!_olTulis&&o===window.localStorage&&/^pos3_/.test(k)&&!OL_LEWAT.test(k)){delete OL.raw[k];if(OL.st==='aman')olSt('kirim');olNanti(900)}};
+  P.setItem=function(k,v){const r=s.call(this,k,v);cek(this,String(k));return r};
+  P.removeItem=function(k){const r=h.call(this,k);cek(this,String(k));return r};
+})();
+addEventListener('online',()=>{OL.mundur=0;olNanti(200)});
+addEventListener('offline',()=>{if(OL.on)olSt('luring')});
+document.addEventListener('visibilitychange',()=>{if(OL.on)olNanti(document.hidden?0:200)});
+setInterval(()=>{if(OL.on&&(OL.Q.size||_olPerluGambar)&&!_olJalan)olNanti(0)},1500);
+
+/* ---------- Menyalakan ---------- */
+let _olMuat=null;
+function olMuat(){
+  if(window.OLJ)return Promise.resolve();
+  return _olMuat||(_olMuat=new Promise((ok,no)=>{const s=document.createElement('script');s.src=OL_FILE;s.onload=()=>window.OLJ?ok():no(new Error('kosong'));s.onerror=()=>{_olMuat=null;s.remove();no(Object.assign(new Error('muat'),{code:'unavailable'}))};document.head.append(s)}));
+}
+/* hanya satu tab yang mengirim dan menerima */
+function olSatuTab(){
+  if(OL.kunci)return Promise.resolve();
+  if(!navigator.locks){OL.kunci=true;return Promise.resolve()}
+  return new Promise(ok=>{navigator.locks.request('tc-online',()=>{OL.kunci=true;ok();return new Promise(()=>{})})});
+}
+async function olNyala(){
+  if(!olOn()||!WEB)return;
+  OL.on=true;OL.akhir=+localStorage.getItem('tc_ol_akhir')||0;
+  await olSatuTab();
+  try{
+    const s=await olMuatDb();OL.B=new Map(s.b.map(x=>[x.d,x]));OL.pend=s.m.pend||[];OL.cur=s.m.cur||null;OL.gen=s.m.gen||0;
+    const g=+localStorage.getItem(OL_GEN)||0,jr=s.m.jurnal;
+    if(jr){
+      if(g>=jr.gen){jr.bay.forEach(x=>OL.B.set(x.d,x));OL.pend=OL.pend.filter(p=>!jr.lepas.includes(p.d));OL.gen=g;
+        const pend=OL.pend.slice();await olTulisDb((b,m)=>{jr.bay.forEach(x=>b.put(x));m.put(g,'gen');m.put(pend,'pend');m.delete('jurnal')})}
+      else await olTulisDb((b,m)=>m.delete('jurnal'));
+    }
+    if(OL.B.size&&(+localStorage.getItem(OL_GEN)||0)<OL.gen)olPulih();
+    OL.siap=true;
+  }catch(e){console.warn('online',e);OL.err='Simpanan online di perangkat ini tidak bisa dibuka';return olSt('galat')}
+  olSambung();
+}
+/* simpanan browser mundur (listrik mati, data terhapus): yang hilang diambil lagi dari bayangan, catatan baru dibiarkan */
+function olPulih(){
+  const ub=new Map(),ada=new Map();
+  olKunci().forEach(k=>olPecah(k,localStorage.getItem(k)).forEach(e=>ada.set(e.d,olJ(e))));
+  for(const b of OL.B.values())if(!b.h&&!olSetara(b.j,ada.has(b.d)?ada.get(b.d):null)){if(!ub.has(b.k))ub.set(b.k,[]);ub.get(b.k).push({d:b.d,j:b.j,n:b.n})}
+  if(ub.size&&!olPasang(ub))return;
+  localStorage.setItem(OL_GEN,String(OL.gen));if(ub.size)render();
+}
+async function olSambung(){
+  try{await olMuat()}catch(e){OL.n=olBeda().length;olSt('luring');return setTimeout(olSambung,20000)}
+  if(OL.pasang)return;OL.pasang=true;
+  OLJ.akun(u=>{OL.akun=u;if(!OL.on)return;if(!u)return olSt('masuk');if(OL.st==='masuk'||OL.st==='tolak')olSt('kirim');olDengar();olNanti(100)});
+}
+addEventListener('load',()=>setTimeout(olNyala,400));
+
+/* ---------- Pertama kali: unggah dari perangkat jualan, atau ambil dari online ---------- */
+const olAwal=()=>localStorage.getItem('tc_ol_awal')==='1';
+async function olAwalSelesai(){
+  await olWaktu(OLJ.setInfo({siap:true,selesai:new Date().toISOString()}),30000);localStorage.removeItem('tc_ol_awal');
+  if(!olJendela())toast('Data toko sudah online');olGambar();
+}
+function olMasukModal(){
+  if(!WEB)return;
+  if(iOS&&!terpasang())return openModal(`<h2>Pasang dulu di layar utama</h2><div class="sub">Di Safari tekan tombol Bagikan, pilih <b>Tambah ke Layar Utama</b>, lalu buka Toko Charlie dari ikonnya. Setelah itu baru masuk, supaya datanya tersimpan di tempat yang tepat.</div><div class="btnrow"><button type="button" class="btn orange" onclick="closeModal()">Mengerti</button></div>`);
+  openModal(`<h2>Masuk ke data toko</h2>
+  <div class="sub">Pakai email dan password yang dibuat di Firebase, bukan password Gmail.</div>
+  <form onsubmit="event.preventDefault();olMasuk()">
+  <div class="fld"><label for="ol_e">Email</label><input id="ol_e" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+  <div class="fld"><label for="ol_p">Password</label><input id="ol_p" type="password" autocomplete="current-password" required></div>
+  <div id="ol_m" class="ol-m" role="alert"></div>
+  <div class="btnrow"><button type="submit" id="ol_b" class="btn orange">Masuk</button><button type="button" class="btn ghost" onclick="closeModal()">Batal</button></div></form>
+  <button type="button" class="linkbtn" onclick="olLupa()">Lupa password</button>`);
+}
+const olPesan=t=>{const m=document.getElementById('ol_m');if(m)m.textContent=t;const b=document.getElementById('ol_b');if(b)b.disabled=false};
+function olSalah(e){const c=e.code||'';
+  return /invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)?'Email atau password salah.':/too-many/.test(c)?'Terlalu banyak mencoba. Tunggu beberapa menit.':/user-disabled/.test(c)?'Akun ini sudah dimatikan.':
+    /permission-denied|unauthenticated/.test(c)?'Akun ini belum diizinkan. Periksa Rules di Firebase.':/not-found/.test(c)?'Database belum ditemukan di Firebase.':/unavailable|network|deadline/.test(c)?'Tidak ada internet, atau sambungan terlalu lambat. Coba lagi.':'Gagal masuk ('+(c||e.message)+').'}
+async function olLupa(){
+  const e=(document.getElementById('ol_e').value||'').trim();if(!e)return olPesan('Isi email dulu.');
+  try{await olMuat();await OLJ.lupa(e);olPesan('Kalau email itu terdaftar, tautan untuk mengganti password sudah dikirim ke sana.')}catch(x){olPesan(olSalah(x))}
+}
+async function olMasuk(){
+  const e=document.getElementById('ol_e').value.trim(),p=document.getElementById('ol_p').value,b=document.getElementById('ol_b');
+  if(!e||!p)return olPesan('Isi email dan password.');
+  b.disabled=true;document.getElementById('ol_m').textContent='Menghubungkan...';
+  try{
+    await olMuat();await olWaktu(OLJ.masuk(e,p),40000);
+    if(olOn()){closeModal();olSt('kirim');if(!OL.siap)olNyala();else{olSambung();olNanti(100)}return}
+    const i=await olWaktu(OLJ.info(),30000);
+    if(i&&i.siap)return await olAmbil();
+    if(dataKosong())return olPesan('Data toko belum diunggah. Masuk dulu dari tablet yang dipakai jualan.');
+    if(hanyaLihat())return olPesan('Perangkat ini Hanya lihat, datanya bisa jadi sudah lama. Unggah dulu dari tablet yang dipakai jualan.');
+    olUnggahModal(!!i&&i.alat!==olAlat());
+  }catch(x){olPesan(olSalah(x))}
+}
+function olUnggahModal(lain){
+  const tx=DB.tx.filter(t=>t.date).slice().sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')))[0];
+  openModal(`<h2>Jadikan ini data bersama?</h2>
+  <div class="sub">Isi perangkat ini diunggah dan jadi data untuk semua perangkat. Lakukan dari <b>tablet yang dipakai jualan</b>, karena isinya paling baru.</div>
+  <div class="dtl-box"><div class="bl"><span>Isi data</span><b>${DB.tx.length} transaksi, ${DB.prod.length} barang, ${DB.cicilan.length} cicilan</b></div>
+  <div class="bl"><span>Transaksi terakhir</span><b>${tx?fmtTglS(tx.date)+' '+(tx.time||''):'-'}</b></div></div>
+  ${lain?'<div class="im-w">Perangkat lain sudah mulai mengunggah tapi belum selesai. Lanjutkan dari sini hanya kalau perangkat itu tidak dipakai lagi.</div>':''}
+  <div class="btnrow"><button type="button" class="btn orange" onclick="olUnggah()">Ya, unggah dari sini</button><button type="button" class="btn ghost" onclick="olBatal()">Batal</button></div>`);
+}
+async function olBatal(){closeModal();try{await OLJ.keluar()}catch(e){}}
+async function olSiapkan(){await olTulisDb((b,m)=>{b.clear();m.clear()});OL.B=new Map();OL.pend=[];OL.Q.clear();OL.cur=null;OL.curBaru=null;OL.gen=0;OL.raw={};localStorage.setItem(OL_GEN,'0')}
+async function olUnggah(){
+  closeModal();
+  try{await olWaktu(OLJ.setInfo({siap:false,alat:olAlat(),v:1}),30000);await olSiapkan()}catch(e){return toast(olSalah(e))}
+  localStorage.setItem('tc_ol_awal','1');localStorage.setItem(OL_FLAG,'1');localStorage.removeItem(PERAN_KEY);olSt('kirim');render();olNyala();
+}
+/* perangkat kedua dan seterusnya */
+async function olAmbil(){
+  const S=await OLJ.semua(n=>{const m=document.getElementById('ol_m');if(m)m.textContent='Mengambil data: '+n+' catatan...'});
+  const ada=new Set(S.map(x=>x.d)),unik=[];
+  olKunci().filter(k=>/^pos3_(tx|cicilan|prod)$/.test(k)).forEach(k=>olPecah(k,localStorage.getItem(k)).forEach(e=>{if(!ada.has(e.d))unik.push(e)}));
+  window._olS=S;
+  const nt=unik.filter(e=>e.k==='pos3_tx').length,nc=unik.filter(e=>e.k==='pos3_cicilan').length,np=unik.length-nt-nc;
+  if(!unik.length)return olPakai(false);
+  openModal(`<h2>Ada catatan yang hanya di perangkat ini</h2>
+  <div class="sub">${[nt&&nt+' transaksi',nc&&nc+' cicilan',np&&np+' barang'].filter(Boolean).join(', ')} tidak ada di data online.</div>
+  <div class="hint">Pilih <b>Gabungkan</b> kalau itu jualan sungguhan yang dicatat di sini. Pilih <b>Pakai data online</b> kalau itu cuma percobaan atau data lama.</div>
+  <div class="btnrow"><button type="button" class="btn orange" onclick="olPakai(true)">Gabungkan</button><button type="button" class="btn ghost" onclick="olPakai(false)">Pakai data online</button></div>
+  <button type="button" class="linkbtn" onclick="olBatal()">Batal</button>`);
+}
+async function olPakai(gabung){
+  const S=window._olS;window._olS=null;if(!S)return;
+  try{
+    if(!dataKosong()){const o=backupObj();await olSiapkan();await olTulisDb((b,m)=>m.put({at:new Date().toISOString(),o},'cadangan'))}else await olSiapkan();
+    const ub=new Map(),ada=new Set();
+    S.forEach(x=>{if(OL_LEWAT.test(x.k))return;const b=olBay(x);OL.B.set(b.d,b);ada.add(b.d);if(!ub.has(b.k))ub.set(b.k,[]);ub.get(b.k).push({d:b.d,j:b.j,n:b.n});if(x.u&&(!OL.cur||x.u[0]>OL.cur[0]))OL.cur=x.u});
+    if(!gabung)olKunci().forEach(k=>olPecah(k,localStorage.getItem(k)).forEach(e=>{if(!ada.has(e.d)){if(!ub.has(k))ub.set(k,[]);ub.get(k).push({d:e.d,j:null,n:0})}}));
+    localStorage.removeItem(PERAN_KEY);
+    /* susunan daftar mengikuti online: yang lama dikosongkan dulu, lalu diisi menurut nomor urut */
+    const sisa={};for(const [k,U] of ub)if(OL_DAFTAR.has(k)){const raw=localStorage.getItem(k);sisa[k]=raw;const buang=new Set(U.map(u=>u.d));_olTulis=true;try{localStorage.setItem(k,JSON.stringify((raw===null?[]:olPecah(k,raw)).filter(e=>!buang.has(e.d)).map(e=>e.x)))}finally{_olTulis=false}}
+    if(!olPasang(ub)){for(const k in sisa)sisa[k]===null?localStorage.removeItem(k):localStorage.setItem(k,sisa[k]);OL.B.clear();return olGagalAmbil('Penyimpanan perangkat ini penuh.')}
+    OL.gen=1;localStorage.setItem(OL_GEN,'1');const B=[...OL.B.values()],cur=OL.cur;
+    await olTulisDb((b,m)=>{B.forEach(x=>b.put(x));m.put(1,'gen');m.put(cur,'cur');m.put([],'pend')});
+    localStorage.setItem(OL_FLAG,'1');localStorage.removeItem('tc_dataDari');loadDB();closeModal();olSt('kirim');render();toast('Data toko sudah ada di perangkat ini');olNyala();
+  }catch(e){console.warn(e);olGagalAmbil(olSalah(e))}
+}
+function olGagalAmbil(t){localStorage.removeItem(OL_FLAG);openModal(`<h2>Belum berhasil</h2><div class="sub">${esc(t)} Data di perangkat ini tidak diubah.</div><div class="btnrow"><button type="button" class="btn orange" onclick="closeModal()">Mengerti</button></div>`)}
+
+/* ---------- Banyak yang terhapus sekaligus ---------- */
+function olTahanModal(){
+  openModal(`<h2>${OL.tahan} catatan terhapus di sini</h2>
+  <div class="sub">Sebelum dihapus juga di perangkat lain, pastikan dulu ini memang disengaja.</div>
+  <div class="hint">Kalau ragu, pilih Kembalikan. Data diambil lagi dari simpanan online.</div>
+  <div class="btnrow"><button type="button" class="btn orange" onclick="olKembalikan()">Kembalikan</button><button type="button" class="btn hapus" onclick="olHapusSemua()">Hapus di semua perangkat</button></div>`);
+}
+function olHapusSemua(){closeModal();OL.izin=true;OL.tahan=null;olSt('kirim');olNanti(100);setTimeout(()=>OL.izin=false,60000)}
+function olKembalikan(){
+  closeModal();const ub=new Map();
+  olBeda().filter(x=>x.mine===null).forEach(x=>{if(!ub.has(x.k))ub.set(x.k,[]);ub.get(x.k).push({d:x.d,j:x.base,n:x.n})});
+  if(ub.size&&!olPasang(ub))return;OL.raw={};OL.tahan=null;olSt('kirim');render();toast('Data dikembalikan');olNanti(100);
+}
+async function olPutusModal(){
+  if(OL.n||OL.pend.length||OL.st!=='aman')return openModal(`<h2>Belum semua tersimpan</h2><div class="sub">Masih ada perubahan di perangkat ini yang belum terkirim. Sambungkan internet dan tunggu sampai tertulis Semua tersimpan, baru putuskan.</div><div class="btnrow"><button type="button" class="btn orange" onclick="closeModal()">Mengerti</button></div>`);
+  openModal(`<h2>Putuskan perangkat ini?</h2><div class="sub">Perangkat ini berhenti menerima dan mengirim data, lalu diatur Hanya lihat. Data online dan perangkat lain tidak berubah.</div><div class="btnrow"><button type="button" class="btn hapus" onclick="olPutus()">Putuskan</button><button type="button" class="btn ghost" onclick="closeModal()">Batal</button></div>`);
+}
+async function olPutus(){
+  OL.on=false;if(OL.henti)OL.henti();localStorage.removeItem(OL_FLAG);localStorage.setItem(PERAN_KEY,'lihat');localStorage.setItem('tc_dataDari',new Date().toISOString());
+  try{await OLJ.keluar();await olTulisDb((b,m)=>{b.clear();m.clear()})}catch(e){}location.reload();
+}
+async function olCadangan(){
+  const s=await olMuatDb(),c=s.m.cadangan;if(!c)return toast('Tidak ada cadangan');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(c.o)],{type:'application/json'}));a.download='Toko Charlie sebelum online '+c.at.slice(0,10)+'.json';a.click();
+}
+
+/* ---------- Tampilan ---------- */
+function olTeks(){
+  const n=OL.n?OL.n.toLocaleString('id-ID')+' perubahan':'Perubahan';
+  if(olAwal()&&OL.st==='kirim')return ['kirim','Mengunggah data toko. Sisa '+OL.n.toLocaleString('id-ID')+' catatan, biarkan app terbuka.'];
+  return {mulai:['kirim','Membuka data online...'],aman:['aman','Online. Semua tersimpan.'],kirim:['kirim','Menyimpan online...'],
+    luring:['tunggu',OL.n?n+' menunggu internet. Aman di perangkat ini, jualan jalan terus.':'Tidak ada internet. Jualan jalan terus.'],
+    masuk:['salah','Perlu masuk lagi supaya data tersimpan online.'],tolak:['salah','Akun ini tidak diizinkan membuka data toko.'],
+    tahan:['salah',(OL.tahan||0)+' catatan terhapus di sini. Periksa dulu.'],galat:['salah',(OL.err||'Belum bisa menyimpan online')+'.']}[OL.st]||['kirim',''];
+}
+function olAksi(){return OL.st==='masuk'||OL.st==='tolak'?'<button type="button" class="btn ghost sm" onclick="olMasukModal()">Masuk</button>':OL.st==='tahan'?'<button type="button" class="btn ghost sm" onclick="olTahanModal()">Periksa</button>':''}
+function olBaris(){if(!OL.on&&!olOn())return '';const t=olTeks();return `<div class="ol-s ${t[0]}" data-ol role="status"><span>${esc(t[1])}</span>${olAksi()}</div>`}
+function olSt(s){
+  OL.st=s;const h=olBaris();
+  document.querySelectorAll('[data-ol]').forEach(e=>{if(e.outerHTML!==h)e.outerHTML=h});
+}
+function olKartu(){
+  if(!WEB)return '';
+  if(!olOn())return `<div class="card"><h2>Data online</h2><div class="sub">Semua perangkat memakai data yang sama dan sama-sama bisa mencatat. Tanpa internet tetap jalan, lalu tersimpan sendiri begitu tersambung.</div><div class="btnrow"><button type="button" class="btn dark utama" onclick="olMasukModal()">Masuk</button></div></div>`;
+  return `<div class="card"><h2>Data online</h2>${olBaris()}
+    <div class="dtl-box"><div class="bl"><span>Terakhir terkirim dari sini</span><b>${OL.akhir?fmtDT(new Date(OL.akhir).toISOString()):'-'}</b></div>${OL.akun?`<div class="bl"><span>Akun</span><b>${esc(OL.akun.email||'')}</b></div>`:''}</div>
+    <div class="hint">Foto katalog, ukuran huruf, warna, dan PIN tetap milik tiap perangkat. Tetap kirim backup seminggu sekali sebagai cadangan.</div>
+    <div class="btnrow"><button type="button" class="btn ghost sm" onclick="olCadangan()">Unduh data sebelum online</button><button type="button" class="btn ghost sm" onclick="olPutusModal()">Putuskan perangkat ini</button></div></div>`;
 }
 </script>
 <script>
@@ -4060,7 +4517,7 @@ function backupBanner(){
   if(last&&edit&&edit<=last)return'';
   return `<div class="card" style="border:1.5px solid var(--amber);background:var(--amber-soft);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
     <div><b>${hari===null?'Belum pernah backup':'Backup terakhir '+hari+' hari lalu'}</b>
-      <div class="hint" style="margin:2px 0 0">Semua data hanya ada di tablet ini. Simpan salinannya supaya aman kalau tablet rusak atau data browser terhapus.</div></div>
+      <div class="hint" style="margin:2px 0 0">${olOn()?'Simpan salinan data online sebagai cadangan, untuk berjaga kalau ada yang terhapus tidak sengaja.':'Semua data hanya ada di tablet ini. Simpan salinannya supaya aman kalau tablet rusak atau data browser terhapus.'}</div></div>
     <span style="display:flex;gap:6px;flex-shrink:0">
       <button class="btn dark sm" onclick="kirimBackup()">Backup sekarang</button>
       <button class="btn ghost sm" onclick="localStorage.setItem('pos3_bkDismiss',todayStr());render()">Nanti</button></span>
@@ -17553,7 +18010,7 @@ function vOverview(){
     <div class="ph-act"><button type="button" class="btn ghost" onclick="window._kalM=null;window._kalSel=null;kalModal()">${ic('calendar')} Kalender tempo</button>
       <button type="button" class="btn ghost" onclick="tutupKasirModal()">${ic('laci')} Tutup kasir${typeof tkasSudah==='function'&&tkasSudah()?' <span class="badge g">sudah</span>':''}</button></div>
   </div>
-  ${webKabar()}${bk?`<div class="kabar w">${ic('download',18)}<span class="t"><b>Backup ${hari===null?'belum pernah dibuat':'terakhir '+hari+' hari lalu'}.</b> Data hanya ada di perangkat ini.</span><button type="button" class="btn ghost sm" onclick="kirimBackup()">Kirim backup</button></div>`:''}
+  ${webKabar()}${bk?`<div class="kabar w">${ic('download',18)}<span class="t"><b>Backup ${hari===null?'belum pernah dibuat':'terakhir '+hari+' hari lalu'}.</b> ${olOn()?'Simpan salinannya sebagai cadangan.':'Data hanya ada di perangkat ini.'}</span><button type="button" class="btn ghost sm" onclick="kirimBackup()">Kirim backup</button></div>`:''}
   <div class="ak4" role="group" aria-label="Pekerjaan yang sering">
     <button type="button" class="utm" onclick="go('kasir')">${ic('cart',22)}<span>Jual barang</span></button>
     <button type="button" onclick="cicKindF='';cicDeptF='';go('cicilan')">${ic('uang',22)}<span>Terima cicilan</span></button>
@@ -18254,14 +18711,15 @@ function vData(){
   const p=navPos(),baris=(on,icn,lb,sd,n)=>`<button type="button" onclick="${on}">${ic(icn,20)}<span>${lb}${n?` <span class="badge a">${n}</span>`:''}<span class="sd">${sd}</span></span></button>`;
   const nJam=jamGroups().length,nSel=cicSelisihList().length;
   return `
-  <div class="pagehead"><div><h1>Data & backup</h1><p>Semua data tersimpan di perangkat ini saja.</p></div></div>
+  <div class="pagehead"><div><h1>Data & backup</h1><p>${olOn()?'Data tersimpan di perangkat ini dan online.':'Semua data tersimpan di perangkat ini saja.'}</p></div></div>
+  ${olKartu()}
   <div class="card bk"><div class="nt-h"><h2>Backup</h2></div>
     <div class="bk-g"><div><span class="jl-l">Backup terakhir</span><b class="bk-v${lama?' r':''}">${kapan}</b><span class="jl-s">${tglEx||'Kirim backup pertama sekarang supaya data tidak hilang.'}</span></div>
       <div class="bk-a"><button type="button" class="btn dark utama" onclick="kirimBackup()">Kirim backup (WA, Drive)</button><button type="button" class="btn ghost" onclick="exportBackup()">Unduh file .json</button></div></div>
-    ${lama?'<div class="hint tx-r">Kirim backup paling lambat seminggu sekali. Kalau tablet rusak atau hilang, hanya file backup yang bisa mengembalikan data.</div>':''}
+    ${lama?`<div class="hint tx-r">Kirim backup paling lambat seminggu sekali. ${olOn()?'Kalau ada yang terhapus tidak sengaja, file backup yang bisa mengembalikannya.':'Kalau tablet rusak atau hilang, hanya file backup yang bisa mengembalikan data.'}</div>`:''}
     <div class="hint">${bisaKirimFile()?'Kirim backup membuka menu bagikan. File kiriman berakhiran .txt karena Chrome tidak mengizinkan .json dibagikan; isinya sama dan bisa langsung dipulihkan di sini. Untuk app versi lama, ganti akhiran nama file menjadi .json.':'Menu bagikan file tidak tersedia di perangkat ini, jadi Kirim backup akan mengunduh file .json seperti biasa.'}</div>
     <details class="sec"><summary>Pulihkan dari file backup</summary>
-      <div class="hint" style="margin-top:0"><b class="tx-r">Semua data di perangkat ini diganti</b> dengan isi file (.json, atau .txt hasil Kirim backup).</div>
+      <div class="hint" style="margin-top:0"><b class="tx-r">Semua data di ${olOn()?'semua perangkat':'perangkat ini'} diganti</b> dengan isi file (.json, atau .txt hasil Kirim backup).</div>
       <div class="btnrow"><button type="button" class="btn ghost" onclick="pilihBackup()">Pilih file</button></div></details>
     <div class="dtl-box"><div class="bl"><span>Terakhir ada perubahan</span><b>${ed?fmtDT(ed)+' \u00b7 '+relTime(ed):'belum tercatat'}</b></div>
       <div class="bl"><span>Transaksi terakhir</span><b>${tx?fmtTglS(tx.date)+' '+(tx.time||'')+' \u00b7 '+esc((tx.cust||tx.customer||txRowTitle(tx)||'').toString().slice(0,24)):'-'}</b></div>
@@ -18276,9 +18734,9 @@ function vData(){
     <h3 class="tp-h">Posisi menu</h3>
     <div class="modetabs">${[['auto','Otomatis'],['atas','Menu di atas'],['bawah','Menu di bawah']].map(([k,lb])=>`<button type="button" class="${p===k?'on':''}" aria-pressed="${p===k}" onclick="setNavPos('${k}')">${lb}</button>`).join('')}</div>
     <div class="hint">Otomatis: menu di bawah hanya untuk layar HP. Perangkat ini terbaca sebagai <b>${navIsPhone()?'HP':'tablet atau komputer'}</b>, layar <span class="mn">${window.innerWidth} x ${window.innerHeight}</span> px.</div>
-      <div class="hint" style="margin-top:12px;font-weight:700">Perangkat ini dipakai untuk</div>
+      ${olOn()?'':`<div class="hint" style="margin-top:12px;font-weight:700">Perangkat ini dipakai untuk</div>
       <div class="modetabs" role="group" aria-label="Perangkat ini dipakai untuk"><button type="button" class="${hanyaLihat()?'':'on'}" aria-pressed="${!hanyaLihat()}" onclick="if(hanyaLihat())peranTanya()">Jualan</button><button type="button" class="${hanyaLihat()?'on':''}" aria-pressed="${hanyaLihat()}" onclick="if(!hanyaLihat())peranTanya()">Hanya lihat</button></div>
-      <div class="hint">Data antar perangkat belum tersambung. Pakai satu perangkat saja untuk mencatat jualan.</div>
+      <div class="hint">Belum memakai data online: pakai satu perangkat saja untuk mencatat jualan.</div>`}
     <h3 class="tp-h">Bagian yang dilipat</h3>
     <div class="btnrow" style="margin-top:0"><button type="button" class="btn ghost sm" onclick="foldBukaSemua()">Kembalikan seperti awal</button></div>
     <div class="hint">Tiap bagian bisa dilipat dengan mengetuk judulnya, dan app mengingatnya.</div>
@@ -19637,9 +20095,9 @@ function importBackup(inp){
       openModal(`<h2>Pulihkan dari backup?</h2>
         <div class="sub">Backup ${obj._backup_date?'dibuat '+new Date(obj._backup_date).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'tanpa tanggal'}: ${(obj.pos3_tx||[]).length} transaksi, ${(obj.pos3_prod||[]).length} barang, ${(obj.pos3_cicilan||[]).length} cicilan, ${(obj.pos3_bundles||[]).length} paket.</div>
         ${dataKosong()?'':beda.length?`<div class="im-w"><b>Akan hilang: ${beda.join(', ')}.</b> Itu tercatat di perangkat ini tapi tidak ada di file backup. Kirim backup dari perangkat ini dulu kalau masih dibutuhkan.</div>`:'<div class="hint">Data di perangkat ini diganti seluruhnya. Tidak ada transaksi yang hilang: semuanya sudah ada di file backup.</div>'}
-        <fieldset class="im-p"><legend>Perangkat ini dipakai untuk</legend>
+        ${olOn()?'<div class="im-w">Perangkat ini tersambung online, jadi data di <b>semua perangkat</b> ikut diganti.</div>':`<fieldset class="im-p"><legend>Perangkat ini dipakai untuk</legend>
           <label class="chk cek-l"><input type="radio" name="im_peran" value="jual" ${lihat?'':'checked'}><span>Jualan<span class="sd">Cukup satu perangkat saja.</span></span></label>
-          <label class="chk cek-l"><input type="radio" name="im_peran" value="lihat" ${lihat?'checked':''}><span>Hanya lihat<span class="sd">Tidak bisa mengubah data, jadi catatan tidak terpecah.</span></span></label></fieldset>
+          <label class="chk cek-l"><input type="radio" name="im_peran" value="lihat" ${lihat?'checked':''}><span>Hanya lihat<span class="sd">Tidak bisa mengubah data, jadi catatan tidak terpecah.</span></span></label></fieldset>`}
         <div class="btnrow"><button class="btn ${beda.length&&!dataKosong()?'hapus':'orange'}" onclick="doImport()">Pulihkan</button>
         <button class="btn ghost" onclick="closeModal()">Batal</button></div>`);
     }catch(e){toast('File tidak valid: '+e.message)}
@@ -20234,8 +20692,13 @@ function foldPasang(){
 (function(){const _r=render;render=function(){const x=_r.apply(this,arguments);try{foldPasang()}catch(e){console.warn('fold',e)}return x};try{foldPasang()}catch(e){}})();
 
 /* ===================== v107: CATATAN VERSI ===================== */
-const APP_VERSI='127';
+const APP_VERSI='128';
 const CATATAN_VERSI=[
+ {v:'128',tgl:'23 Des 2026',baru:[
+   'Data online: Redmi, iPhone, dan perangkat lain memakai data yang sama dan sama-sama bisa mencatat.',
+   'Tanpa internet jualan tetap jalan. Perubahan disimpan di perangkat, lalu terkirim sendiri begitu tersambung.',
+   'Kalau dua perangkat menjual barang yang sama, stok berkurang untuk dua-duanya.'],
+  uji:['Data & backup: tekan Masuk di bagian Data online, dimulai dari tablet yang dipakai jualan.']},
  {v:'127',tgl:'23 Des 2026',baru:[
    'App bisa dipasang di alamat web dan dibuka di iPhone. Sesudah dibuka sekali, tetap jalan tanpa internet.',
    'Perangkat bisa diatur Hanya lihat di Data & backup, supaya jualan tidak tercatat di dua tempat.',

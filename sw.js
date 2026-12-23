@@ -1,5 +1,5 @@
 /* App dibuka dari simpanan di perangkat, jadi cepat dan jalan tanpa internet. Versi baru dicek di belakang. */
-const S='toko-charlie',F=['./','manifest.webmanifest','ikon-180.png','ikon-192.png','ikon-512.png'];
+const S='toko-charlie',F=['./','manifest.webmanifest','ikon-180.png','ikon-192.png','ikon-512.png','online-1.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(S).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 async function cek(c,lama){
