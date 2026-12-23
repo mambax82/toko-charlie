@@ -3261,6 +3261,39 @@ html.bnav-on #webBaru{bottom:calc(88px + env(safe-area-inset-bottom))}
   .sc-hp{display:flex!important;align-items:center;gap:6px;margin-top:4px;font-size:.92rem;color:var(--red)}
   .sc-ak{margin-top:8px}
 }
+
+/* ---------- v130: satu orang atau satu barang, satu kotak ---------- */
+.card.sc-aktif,.card.cic-list,.card.brs-l{background:none;border:0;padding:0}
+.card.sc-aktif>.nt-h,.card.cic-list>.nt-h,.card.brs-l>.nt-h{border-bottom:0;margin-bottom:6px;padding-bottom:0}
+.sc-aktif .sc-card,.sc-aktif .sc-card:last-of-type,.cic-list .cic-row,.cic-list .cic-row:last-child,.brs-l .brs,.brs-l .brs.pg-item,.brs-l .brs.amb-item,.brs-l .brs.pg-item.st-selesai,.brs-l .brs:last-child{background:#fff;border:1.5px solid var(--line-strong);border-radius:var(--r-lg);padding:14px 16px;margin:0 0 14px;overflow:hidden}
+.sc-aktif .sc-top{width:auto;margin:-14px -16px 12px;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line);border-radius:0}
+.sc-aktif .sc-card.merah .sc-top{background:var(--red-soft)}
+.sc-aktif .sc-card.kuning .sc-top,.sc-aktif .sc-card.hariini .sc-top{background:var(--amber-soft)}
+.sc-nm{font-size:1.12rem}
+.cic-list .nt-g,.brs-l .nt-g{border-bottom:0;padding:10px 2px 8px;font-size:.96rem}
+.cic-n{font-size:1.04rem}
+.brs-n{font-size:1.04rem}
+/* stok */
+.stk-balik{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-4px 0 4px -6px;padding:0 10px 0 4px;border:0;background:none;font:inherit;font-size:.92rem;font-weight:700;color:var(--accent-deep);cursor:pointer}
+.mn-j{font-size:.92rem;font-weight:800;margin:16px 0 8px;color:var(--ink2)}
+.card.stk-k:has(.sk,.stk-gd){background:none;border:0;padding:0}
+.stk-k .plist .stk-gd{overflow:hidden;margin:0 0 10px;background:#fff;border:1.5px solid var(--line-strong);border-radius:var(--r-lg)}
+.stk-k .stk-gd .stk-gb{min-height:58px;padding:10px 16px}
+.stk-k .stk-gd .stk-gb b{font-size:1.04rem}
+.stk-k .stk-gd .stk-gb span{margin-left:auto;text-align:right}
+.stk-k .stk-gd .stk-gb[aria-expanded=true]{background:var(--accent-soft)}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;margin:0 0 10px 12px;padding:14px 16px;background:#fff;border:1.5px solid var(--line-strong);border-radius:var(--r-lg)}
+.sk-a{display:block;width:100%;align-self:start;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;min-height:44px;cursor:pointer}
+.sk-n{display:block;text-align:left;font-size:1.02rem;font-weight:800;line-height:1.3}
+.sk-ket{display:block;text-align:left;font-size:.84rem;color:var(--ink2);margin-top:2px}
+.sk-h{font-size:1.02rem;align-self:start;white-space:nowrap}
+.sk-t b{font-size:.98rem}.sk-t b.g{color:var(--green)}.sk-t b.r{color:var(--red)}.sk-t b.a{color:var(--amber)}.sk-t b.b{color:var(--ink2);font-weight:600}
+.sk-t>span{display:block;font-size:.82rem;color:var(--ink2)}
+@media(min-width:561px){
+  .stk-k .plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .stk-k .plist .stk-gd{grid-column:1/-1;margin:0}
+  .sk{margin:0}
+}
 </style>
 </head>
 <body>
@@ -3273,7 +3306,7 @@ html.bnav-on #webBaru{bottom:calc(88px + env(safe-area-inset-bottom))}
   <button class="tb-btn" id="tbCari" onclick="cariModal('')" aria-label="Cari barang, pelanggan, nota" title="Cari cepat (/)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tbt">Cari barang, pelanggan, nota</span></button>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
-<footer class="app-foot">Toko Charlie POS · versi 129</footer>
+<footer class="app-foot">Toko Charlie POS · versi 130</footer>
 <nav class="bnav" id="bnav" aria-label="Menu bawah"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="modal-bk" id="modalBk"><div class="modal" id="modalBox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -7836,6 +7869,7 @@ const cmpNama=(a,b)=>String(a.nama||'').localeCompare(String(b.nama||''),'id',{n
 function stokListNarrow(list){
   return `<div class="plist">${list.map(p=>{
     if(p.g)return stokGrupDiv(p);
+    if(stokRingkas())return stokKotak(p);
     const low=p.minStok>0&&stokTotal(p)<=p.minStok;
     return `<div class="prow">
       ${p.foto?`<img src="${p.foto}" onclick="fotoZoom('${p.id}')" alt="Foto ${esc(p.nama)}">`:''}
@@ -12837,6 +12871,12 @@ function stokNav(){
   const klik=id=>id==='lengkap'?'lkGo(lkMode)':`stokGo('${id}')`;
   const lbSub=Object.fromEntries(STOK_SUBS);
   const c1=g=>g==='hitung'||g==='paket'?cnt[g]:null;
+  /* v130: di HP pekerjaan stok ada di satu menu berisi penjelasan, bukan deretan tab */
+  if(stokRingkas()){
+    if(stokSub==='produk')return '';
+    return `<button type="button" class="stk-balik" onclick="stokGo('produk')">${ic('chevL',18)} Kembali ke daftar barang</button>`
+      +(STOK_PEMILIK.includes(stokSub)?`<div class="subnav2" role="group" aria-label="Analisa">${STOK_PEMILIK.map(id=>`<button type="button" class="chip ${stokSub===id?'on':''}" aria-pressed="${stokSub===id}" onclick="stokGo('${id}')">${STOK_SUBS.find(x=>x[0]===id)[1]}</button>`).join('')}</div>`:'');
+  }
   return `<div class="subnav" id="stokSubnav">${G.map(([g,lb,isi])=>{const c=c1(g),o=gAktif[0]===g;
       return `<button class="${o?'on':''}"${o?' aria-current="true"':''} onclick="${klik(isi[0])}">${lb}${c&&c[0]?`<span class="cnt ${c[1]}">${c[0]}</span>`:''}</button>`}).join('')}</div>
     ${gAktif[2].length>1?`<div class="subnav2" role="group" aria-label="${gAktif[1]}">${gAktif[2].map(id=>{const c=cnt[id];
@@ -18366,7 +18406,7 @@ function stokSaringan(jl,ml){
   const urut=`<label class="selpill">Urutkan<select onchange="const v=this.value.split('|');stokSort={k:v[0],d:+v[1]};render()">${STOK_SORTS.filter(x=>!(kunci&&(x[0]==='untung'||x[0]==='margin'||x[0]==='modal'))).map(([k,d,lb])=>`<option value="${k}|${d}" ${stokSort.k===k&&stokSort.d===d?'selected':''}>${lb}</option>`).join('')}</select></label>`;
   return {n:on.length,
     tombol:`<button type="button" class="jbtn${stokSaringBuka||on.length?' active':''}" aria-expanded="${stokSaringBuka}" aria-controls="stokSaring" onclick="stokSaringBuka=!stokSaringBuka;render()">${ic('saring',16)} Saring${on.length?`<span class="sr-n">${on.length}</span>`:''}</button>`,
-    panel:stokSaringBuka?`<div class="sr-p" id="stokSaring">${hpLayar()&&typeof stokGrupBar==='function'?stokGrupBar(stokFilteredU()):''}${pilih('Jenis',stokJenis,jl,'stokJenis')}${pilih('Merk',stokMerk,ml,'stokMerk')}${supFilterPill()}${stokUntPill()}${stokLakuPill()}${urut}<label class="selpill">Tampilan<select aria-label="Susunan daftar" onchange="stokGrupSet(this.value==='1')"><option value="1" ${stokGrupOn?'selected':''}>Per jenis</option><option value="0" ${stokGrupOn?'':'selected'}>Tanpa kelompok</option></select></label></div>`:'',
+    panel:stokSaringBuka?`<div class="sr-p" id="stokSaring">${stokRingkas()&&typeof stokGrupBar==='function'?stokGrupBar(stokFilteredU()):''}${pilih('Jenis',stokJenis,jl,'stokJenis')}${pilih('Merk',stokMerk,ml,'stokMerk')}${supFilterPill()}${stokUntPill()}${stokLakuPill()}${urut}<label class="selpill">Tampilan<select aria-label="Susunan daftar" onchange="stokGrupSet(this.value==='1')"><option value="1" ${stokGrupOn?'selected':''}>Per jenis</option><option value="0" ${stokGrupOn?'':'selected'}>Tanpa kelompok</option></select></label>${kunci||hpLayar()?'':`<label class="selpill">Bentuk<select aria-label="Bentuk daftar" onchange="stokKolomSet(this.value==='1')"><option value="0" ${stokKolom?'':'selected'}>Kotak: harga dan stok</option><option value="1" ${stokKolom?'selected':''}>Tabel: modal, untung, laku</option></select></label>`}</div>`:'',
     aktif:on.length||stokQ.trim()?`<div class="sr-on" role="group" aria-label="Saringan yang dipakai">${on.map(o=>`<button type="button" onclick="${o.lepas};stokShowAll=false;render()" aria-label="Lepas saringan ${esc(o.teks)}">${esc(o.teks)} ${ic('x',14)}</button>`).join('')}<button type="button" class="smua" onclick="stokBersih()">Hapus semua</button></div>`:''};
 }
 function vStok(){
@@ -18376,7 +18416,32 @@ function vStok(){
   const sub={isitoko:(typeof vStokIsi==='function'?vStokIsi:null),restock:vStokRestock,hitung:vStokOpname,suplier:vStokSuplier,lengkap:vStokLengkap,paket:vPaket,laku:vStokLaku,dicari:vStokDicari,mati:vStokMati,katalog:vKatalog,audit:vStokAudit,modal:vStokLengkap,jenis:vStokLengkap}[stokSub];
   return stokNav()+(sub?sub():vStokProduk());
 }
+/* v130: satu barang satu kartu. Jumlah stok ditulis dengan kata, dan tombolnya menyebut apa yang akan terjadi. */
+function stokKotak(p){
+  const s=stokStat(p),n=stokTotal(p),g=+p.sgudang||0,low=p.minStok>0&&n<=p.minStok;
+  const st=s==='belum'?['b','Stok belum dicatat','']:s==='habis'?['r','Habis','']:[low?'a':'g','Stok '+n,(g>0?'toko '+(+p.stoko||0)+', gudang '+g:'')+(low?(g>0?', ':'')+'hampir habis':'')];
+  return `<div class="sk"><button type="button" class="sk-a" onclick="prodHistModal('${p.id}')"><span class="sk-n">${esc(namaLengkap(p))}</span>
+      ${p.spek?`<span class="sk-ket">${esc(p.spek)}</span>`:''}</button><b class="sk-h mn">${(+p.jual||0)>0?fmtRp(p.jual):'<span class="k-nol">harga belum diisi</span>'}</b>
+    <span class="sk-t"><b class="${st[0]}">${st[1]}</b>${st[2]?`<span>${st[2]}</span>`:''}</span><button type="button" class="btn ghost sm" onclick="stokAdjModal('${p.id}')" aria-label="${s==='belum'?'Isi':'Ubah'} stok ${esc(namaLengkap(p))}">${s==='belum'?'Isi stok':'Ubah stok'}</button></div>`;
+}
+function stokMenu(){
+  const kunci=stafTerkunci(),aman=f=>{try{return f()||0}catch(e){return 0}},n=(v,s)=>v?` <span class="badge a">${v}${s||''}</span>`:'';
+  const m=(on,icn,lb,sd,bd)=>`<button type="button" onclick="closeModal();${on}">${ic(icn,22)}<span><b>${lb}${bd||''}</b><span class="ds">${sd}</span></span></button>`,j=(t,isi)=>`<h3 class="mn-j">${t}</h3><div class="mn-g">${isi}</div>`;
+  openModal(`<h2>Menu stok</h2>
+    ${j('Setiap hari',m('bdModal()','truck','Barang datang','Catat barang yang baru masuk')+m("stokGo('isitoko')",'box','Isi toko','Pindahkan barang dari gudang ke toko',n(aman(()=>itkList().length)))+m("stokGo('hitung')",'list','Hitung stok','Cocokkan jumlah di app dengan barangnya'))}
+    ${j('Belanja barang',m("stokGo('restock')",'cart','Restock','Daftar barang yang perlu dibeli',n(aman(()=>rkCat().length)))+m("stokGo('dicari')",'search','Barang dicari','Ditanyakan pelanggan tapi tidak ada',n(aman(()=>dicariDb().filter(x=>x.status!=='datang').length)))+m("stokGo('suplier')",'orang','Suplier','Nomor dan barang tiap suplier'))}
+    ${j('Lainnya',m("stokGo('paket')",'tag','Paket','Beberapa barang dijual satu harga')+m("stokGo('katalog')",'image','Katalog custom','Contoh hasil kerja untuk pelanggan')+(kunci?'':m("stokGo('laku')",'hist','Analisa','Barang laku, tidak laku, dan audit harga'))+m('lkGo(lkMode)','tool','Lengkapi data','Isi modal, jenis, dan suplier yang kosong')+m('stokToolsModal()','download','Alat & cetak','Cetak daftar, ubah harga banyak'))}`);
+}
+/* pertama kali semua jenis dilipat, jadi yang terlihat daftar jenisnya dulu */
+const stokRingkas=()=>hpLayar()||!stokKolom;
+function stokHpAwal(){
+  if(!stokRingkas()||localStorage.getItem('tc_stkHp'))return;
+  localStorage.setItem('tc_stkHp','1');DB.prod.forEach(p=>stokGrupTutup.add(prodDept(p)+'|'+anaN(p.jenis)));stokGrupSimpan();
+}
+let stokKolom=(()=>{try{return localStorage.getItem('tc_stkKolom')==='1'}catch(e){return false}})();
+function stokKolomSet(b){stokKolom=b;try{localStorage.setItem('tc_stkKolom',b?'1':'0')}catch(e){}render()}
 function vStokProduk(){
+  stokHpAwal();
   let jl=jenisList(stokDept,stokMerk),ml=merkList(stokDept,stokJenis);
   if(stokMerk&&!ml.some(x=>x.j===stokMerk)){stokMerk='';ml=merkList(stokDept,stokJenis)}
   if(stokJenis&&!jl.some(x=>x.j===stokJenis)){stokJenis='';jl=jenisList(stokDept,stokMerk)}
@@ -18402,14 +18467,14 @@ function vStokProduk(){
         <td class="num own">${untungSel(p)}</td>
         <td class="ib-td">${ibSel(p)}</td>
         <td class="num">${stokSel(p)}</td></tr>`;
-  const hp=hpLayar(),dept=`<div class="subtabs scroll">${DEPTS.map(d=>`<button type="button" class="${stokDept===d?'on':''}" onclick="stokDept='${d}';stokJenis='';stokMerk='';stokJenisOpen=false;stokMerkOpen=false;stokShowAll=false;render()">${DEPT_LABEL[d]} <span class="n">${nDept[d]}</span></button>`).join('')}</div>`;
+  const hp=stokRingkas(),dept=`<div class="subtabs scroll">${DEPTS.map(d=>`<button type="button" class="${stokDept===d?'on':''}" onclick="stokDept='${d}';stokJenis='';stokMerk='';stokJenisOpen=false;stokMerkOpen=false;stokShowAll=false;render()">${DEPT_LABEL[d]} <span class="n">${nDept[d]}</span></button>`).join('')}</div>`;
   const cekH=cek.length?`<div class="card cek"><h2>Perlu dicek (${cek.length})</h2>${cek.join('')}</div>`:'',nilaiH=`<div class="stk-sum own"><span>Modal stok <b class="mn">${fmtRp(nM)}</b></span><span>Kalau terjual semua <b class="mn">${fmtRp(nJ)}</b></span></div>`;
   return `
   <div class="pagehead"><div><h1>Stok</h1><p>${list.length} barang, ${unit.toLocaleString('id-ID')} pcs di ${DEPT_LABEL[stokDept]}</p></div>
     <div class="ph-act">
-      <button type="button" class="btn ghost" onclick="stokToolsModal()">${ic('tool')} Alat & cetak</button>
+      ${hp?`<button type="button" class="btn dark" data-tetap="1" onclick="stokMenu()">Menu stok</button>`:`<button type="button" class="btn ghost" onclick="stokToolsModal()">${ic('tool')} Alat & cetak</button>
       <button type="button" class="btn ghost" onclick="bdModal()">${ic('truck')} Barang datang</button>
-      <button type="button" class="btn dark" onclick="prodModal()">${ic('plus')} Produk</button></div>
+      <button type="button" class="btn dark" onclick="prodModal()">${ic('plus')} Produk</button>`}</div>
   </div>
   ${cmpPill()}
   ${hp?'':dept}
@@ -18419,12 +18484,12 @@ function vStokProduk(){
   <div class="card stk-k">
     ${!list.length?`<div class="empty">${filtered?'Tidak ada barang yang cocok dengan saringan.':'Belum ada barang di departemen ini'}${stokQ.trim()?`<br><button type="button" class="btn ghost sm" onclick="dcAddModal({nama:stokQ.trim(),dept:stokDept,manual:true})">${ic('plus')} Catat \u201c${esc(stokQ.trim())}\u201d di Barang dicari</button>`:''}</div>`
     :`${hp?'':`<div class="stk-atas">${nilaiH}${typeof stokGrupBar==='function'?stokGrupBar(list):''}</div>`}
-      ${narrow?stokListNarrow(rows):`<div class="tblwrap stk-w"><table class="tbl stk">
+      ${narrow||hp?stokListNarrow(rows):`<div class="tblwrap stk-w"><table class="tbl stk">
       <tr>${thSort('nama','Barang')}${thSort('modal','Modal',1,'','own')}${thSort('jual','Jual',1)}${thSort('untung','Untung',1,'Untung per pcs','own')}${thSort('laku','Laku 90 hari',0,'Urutkan menurut penjualan 90 hari')}${thSort('stok','Stok',1)}</tr>
       ${(typeof lzRows==='function'?lzRows:(l,f)=>l.map(f).join(''))(rows,tr)}</table></div>`}`}
     ${list.length>LIM?`<div class="btnrow" style="align-items:center"><span class="hint" style="margin:0">${stokShowAll?'Menampilkan semua '+list.length+' barang':'Menampilkan '+LIM+' dari '+list.length}</span>
       <button type="button" class="btn ghost sm" onclick="stokShowAll=!stokShowAll;render()">${stokShowAll?'Tampilkan '+LIM+' saja':'Tampilkan semua ('+list.length+')'}</button></div>`:''}
-  </div>${hp?cekH+(list.length?`<div class="card">${nilaiH}</div>`:''):''}`;
+  </div>${hp?`<div class="btnrow"><button type="button" class="btn ghost" onclick="prodModal()">${ic('plus')} Tambah barang baru</button></div>`:''}${hp?cekH+(list.length?`<div class="card">${nilaiH}</div>`:''):''}`;
 }
 
 /* ---------- Cicilan ---------- */
@@ -20795,8 +20860,13 @@ function foldPasang(){
 (function(){const _r=render;render=function(){const x=_r.apply(this,arguments);try{foldPasang()}catch(e){console.warn('fold',e)}return x};try{foldPasang()}catch(e){}})();
 
 /* ===================== v107: CATATAN VERSI ===================== */
-const APP_VERSI='129';
+const APP_VERSI='130';
 const CATATAN_VERSI=[
+ {v:'130',tgl:'23 Des 2026',baru:[
+   'Tiap pelanggan dan tiap barang sekarang punya kotaknya sendiri, jadi tidak tercampur dengan yang di bawahnya.',
+   'Stok dimulai dari daftar jenis barang. Pekerjaan lain (barang datang, hitung stok, restock) ada di Menu stok beserta penjelasannya.',
+   'Tabel lengkap dengan modal, untung, dan laku tetap ada di tablet: Saring, lalu Bentuk.'],
+  uji:['Buka Scaffolding, Cicilan, dan Stok.']},
  {v:'129',tgl:'23 Des 2026',baru:[
    'Layar HP lebih lega: judul dan tombol utama satu baris, tombol lain ada di titik tiga di kanan atas.',
    'Di HP, daftar barang dan daftar cicilan langsung terlihat begitu halaman dibuka.',
