@@ -338,7 +338,7 @@ details.ov-more{background:#fff;margin-top:0}
 .ov-ub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media(max-width:760px){.ov-ub{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ov-ubin{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:96px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);cursor:pointer;min-width:0}
-.ov-ubin:hover{border-color:var(--line-strong)}
+@media(hover:hover){.ov-ubin:hover{border-color:var(--line-strong)}}
 .ov-ubin:active{background:var(--bg)}
 .ov-ubin .l{font-size:max(12px,.78rem);font-weight:700;color:var(--ink2)}
 .ov-ubin b{font-size:1.15rem;font-weight:800;color:var(--ink)}
@@ -352,7 +352,7 @@ details.ov-more{background:#fff;margin-top:0}
 .cic-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .cic-list .sub+.cic-row{border-top:0}
 .cic-m{display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;min-width:0;min-height:44px;padding:4px 6px;margin:-4px -6px;border-radius:var(--r-sm,8px);cursor:pointer;background:none;border:0;color:inherit;font:inherit}
-.cic-m:hover{background:var(--bg)}
+@media(hover:hover){.cic-m:hover{background:var(--bg)}}
 .cic-n{font-weight:800;font-size:.95rem;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
 .cic-ing{font-size:max(12px,.78rem);font-weight:700;color:var(--amber)}
 .cic-cp{font-size:max(12px,.78rem);color:var(--green)}
@@ -443,7 +443,7 @@ html.bnav-on .skn-act{bottom:calc(76px + env(safe-area-inset-bottom));padding-bo
 .k-tile span{font-size:.82rem;font-weight:800;color:var(--accent-deep)}
 .k-tile i{font-style:normal;font-size:max(12px,.75rem);font-weight:600;color:var(--muted)}
 .k-tile .cnt{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--ink);color:#fff;font-size:max(12px,.75rem);font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center}
-.k-tile:hover{border-color:var(--accent);background:var(--accent-soft)}
+@media(hover:hover){.k-tile:hover{border-color:var(--accent);background:var(--accent-soft)}}
 .k-tile:active{transform:scale(.98)}
 .pay-list{margin-top:2px}
 .pl-r{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -512,7 +512,7 @@ table.pk-t .num{text-align:right;white-space:nowrap}
 .pk-sub{min-width:92px;text-align:right;font-size:.84rem;font-weight:700;white-space:nowrap}
 .pk-res{display:grid;gap:6px;margin-top:6px}
 .pk-hit{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:#fff;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
-.pk-hit:hover{border-color:var(--accent);background:var(--accent-soft)}
+@media(hover:hover){.pk-hit:hover{border-color:var(--accent);background:var(--accent-soft)}}
 .pk-hn{font-weight:700;font-size:.86rem;min-width:0}
 .pk-hm{font-size:max(12px,.76rem);color:var(--muted);white-space:nowrap}
 .pk-oq{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:.84rem;font-weight:700}
@@ -542,7 +542,7 @@ table.pk-t .num{text-align:right;white-space:nowrap}
 .stk-f .jpanel{order:9;margin-top:0}
 .itk-ban.stk-low .t{font-size:.8rem}
 .stk-nm{display:block;width:100%;text-align:left;background:none;border:0;padding:2px 0;font:inherit;color:inherit;cursor:pointer;min-height:44px;line-height:1.35}
-.stk-nm:hover b{text-decoration:underline}
+@media(hover:hover){.stk-nm:hover b{text-decoration:underline}}
 .stk-sub{display:block;font-size:max(12px,.75rem);color:var(--muted);margin-top:2px}
 .unt{display:block;font-weight:800;color:var(--green)}
 .unt.neg{color:var(--red)}
@@ -550,7 +550,7 @@ table.pk-t .num{text-align:right;white-space:nowrap}
 .stk-n{display:inline-flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:56px;min-height:44px;padding:4px 10px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:#fff;cursor:pointer;font:inherit}
 .stk-n b{font-size:1rem;font-weight:800;line-height:1.2}
 .stk-n.z b{color:var(--red)}.stk-n.lo b{color:var(--amber)}.stk-n.ok b{color:var(--green)}
-.stk-n:hover{border-color:var(--accent);background:var(--accent-soft)}
+@media(hover:hover){.stk-n:hover{border-color:var(--accent);background:var(--accent-soft)}}
 .stk-d{font-size:max(12px,.75rem);color:var(--muted);font-weight:600;white-space:nowrap}
 .stk-d i{font-style:normal;color:var(--amber);font-weight:700}
 .w-ln{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
@@ -567,7 +567,7 @@ table.pk-t .num{text-align:right;white-space:nowrap}
 .w-b span{font-size:max(12px,.76rem);font-weight:700;color:var(--green)}
 .w-b.z{background:var(--bg);border-style:dashed}
 .w-b.z b{color:var(--ink2)}.w-b.z span{color:var(--red)}
-.w-b:hover{border-color:var(--accent);background:var(--accent-soft)}
+@media(hover:hover){.w-b:hover{border-color:var(--accent);background:var(--accent-soft)}}
 .w-b:active{transform:scale(.98)}
 .sa-w{margin-top:12px;border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px}
 .sa-wt{font-weight:800;font-size:.84rem;margin-bottom:4px}
@@ -585,7 +585,7 @@ table.pk-t .num{text-align:right;white-space:nowrap}
 .fold-h{min-height:44px;margin-top:-10px;margin-bottom:-2px}
 .fold-b{flex-shrink:0;width:44px;height:44px;margin:0 0 0 -12px;vertical-align:middle;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;border-radius:10px;color:var(--ink2);cursor:pointer}
 .fold-b svg{transform:rotate(90deg);transition:transform .15s}
-.fold-b:hover{background:var(--bg);color:var(--ink)}
+@media(hover:hover){.fold-b:hover{background:var(--bg);color:var(--ink)}}
 .card.folded .fold-b svg{transform:rotate(0deg)}
 .card.folded>:not(:first-child){display:none!important}
 .card.folded>:first-child .sub,.card.folded>:first-child .hint{display:none}
@@ -845,7 +845,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .btn .ic{margin:0 -1px}
 .btn:disabled,.btn[disabled]{opacity:.45;pointer-events:none}
 .btn:focus-visible,.chip:focus-visible,.nav button:focus-visible,.subnav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn.ghost:hover{border-color:#AEB8C7}
+@media(hover:hover){.btn.ghost:hover{border-color:#AEB8C7}}
 .btn.red{background:var(--red);color:#fff}
 .tbl .num{white-space:nowrap}
 .ic{width:16px;height:16px;flex-shrink:0;vertical-align:-3px}
@@ -1036,7 +1036,7 @@ body.modal-open #toast.show{transform:translateX(-50%) translateY(0)}
 .dc-who{display:flex;align-items:center;gap:8px;font-size:.8rem}
 .dc-who .av{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);display:grid;place-items:center;font-size:max(12px,.75rem);font-weight:800;flex-shrink:0}
 .dc-item{transition:box-shadow .15s}
-.dc-item:hover{border-color:var(--line-strong)}
+@media(hover:hover){.dc-item:hover{border-color:var(--line-strong)}}
 .dc-act{border-top:1px dashed var(--line);padding-top:10px;margin-top:4px}
 .dc-note{font-size:max(12px,.76rem);color:var(--ink2);background:var(--bg);border-radius:8px;padding:5px 9px}
 .dc-note[onclick]{padding-top:12px;padding-bottom:12px}
@@ -1209,7 +1209,8 @@ svg.vz text{font-family:inherit}
 .cari-sh span{background:var(--bg);border-radius:var(--r-md);padding:1px 7px;color:var(--ink2);letter-spacing:0}
 .cari-r{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
 .cari-r:last-of-type{border-bottom:none}
-.cari-r:active,.cari-r:hover{background:var(--bg)}
+.cari-r:active{background:var(--bg)}
+@media(hover:hover){.cari-r:hover{background:var(--bg)}}
 .cari-hit{display:flex;align-items:center;gap:10px;flex:1;min-width:0;align-self:stretch}
 .cari-m{flex:1;min-width:0;font-size:.86rem}
 .cari-m b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1840,7 +1841,7 @@ html.bnav-on body.modal-open.katpick #toast,html.bnav-on body.modal-open.opnmode
 .wchip{display:inline-flex;align-items:center;gap:4px;padding:0 0 0 10px;border-radius:var(--r-md);background:var(--bg);border:1px solid var(--line);font-size:max(12px,.78rem);font-weight:700}
 .wchip .n{font-weight:600;color:var(--muted)}
 .wchip button{width:44px;height:44px;border-radius:var(--r-sm);font-size:.9rem;line-height:1;color:var(--muted)}
-.wchip button:hover{background:#fff;color:var(--red)}
+@media(hover:hover){.wchip button:hover{background:#fff;color:var(--red)}}
 .lk-win{width:120px;min-height:44px;border:1px dashed #AEB8C7;border-radius:var(--r-md);padding:5px 12px;font-size:.8rem;background:#fff;outline:none}
 .lk-merk{background:#fff;margin-top:12px}
 .lk-mr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -1853,7 +1854,8 @@ html.bnav-on body.modal-open.katpick #toast,html.bnav-on body.modal-open.opnmode
 }
 /* v92: koreksi pembayaran & pembatalan */
 .dtl-tl .tli.tap,.sc-al.tap{cursor:pointer;border-radius:8px}
-.dtl-tl .tli.tap:hover,.sc-al.tap:hover,.dtl-tl .tli.tap:active,.sc-al.tap:active{background:var(--bg)}
+.dtl-tl .tli.tap:active,.sc-al.tap:active{background:var(--bg)}
+@media(hover:hover){.dtl-tl .tli.tap:hover,.sc-al.tap:hover{background:var(--bg)}}
 .kb-ed{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font-size:max(12px,.75rem);font-weight:700;color:var(--accent-deep);text-transform:none;letter-spacing:0;vertical-align:middle;white-space:nowrap}
 .kb-ed .ic{width:11px;height:11px}
 .kb-log .bl b{font-size:max(12px,.76rem);font-weight:600;text-align:right;max-width:64%}
@@ -1998,7 +2000,7 @@ html.bnav-on body.rkbar #toast{bottom:calc(146px + env(safe-area-inset-bottom))}
 .cp-pick{grid-column:1/-1;background:var(--amber-soft);border:1px solid #EADBB4;border-radius:var(--r-md);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .cp-h{font-size:.82rem;line-height:1.4;color:var(--ink)}
 .cp-r{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 10px;cursor:pointer;font:inherit;color:var(--ink)}
-.cp-r:hover{border-color:var(--accent)}
+@media(hover:hover){.cp-r:hover{border-color:var(--accent)}}
 .cp-r .cp-n{font-weight:700;flex-shrink:0;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-r .meta{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-r .cp-go{color:var(--accent);font-weight:700;font-size:.8rem;flex-shrink:0}
@@ -2237,7 +2239,8 @@ b.ib-k{display:inline}
 .cs-box{margin-top:6px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--card);overflow:hidden}
 .cs-r{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:9px 12px;text-align:left;background:none;border:0;border-top:1px solid var(--line);cursor:pointer;color:var(--ink);font:inherit}
 .cs-r:first-child{border-top:0}
-.cs-r:hover,.cs-r:focus-visible{background:var(--bg)}
+.cs-r:focus-visible{background:var(--bg)}
+@media(hover:hover){.cs-r:hover{background:var(--bg)}}
 .cs-r:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .cs-n{font-weight:800;font-size:.92rem}
 .cs-sm{font-size:max(12px,.75rem);font-weight:700;color:var(--ink2);border:1px solid var(--line-strong);border-radius:999px;padding:0 6px;margin-left:4px}
@@ -2289,7 +2292,7 @@ details.sec.cf-more{margin-top:12px}
 .sg-o{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;max-width:100%;text-align:left}
 .sg-o .n{font-size:max(12px,.75rem);font-weight:700;color:var(--ink2);background:var(--bg);border-radius:999px;padding:1px 7px}
 .sg-o .sg-lb{font-size:max(12px,.75rem);font-weight:500;color:var(--ink2)}
-.sg-o:hover{background:var(--bg)}
+@media(hover:hover){.sg-o:hover{background:var(--bg)}}
 .sg-o.on{border-color:var(--accent);background:var(--accent-soft)}
 .sg-o:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .sg-more{align-self:center;font-size:max(12px,.75rem);color:var(--ink2);padding:0 4px}
@@ -2307,7 +2310,7 @@ details.sec.p-hitung>.ec-sec{margin-top:8px}
 .stk-gb b{font-size:.9rem;font-weight:800}
 .stk-gb span{font-size:max(12px,.76rem);color:var(--ink2);font-weight:600}
 .stk-gb .ic{flex-shrink:0;color:var(--ink2)}
-.stk-gb:hover b{text-decoration:underline}
+@media(hover:hover){.stk-gb:hover b{text-decoration:underline}}
 .stk-gb:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 .plist .stk-gd{background:var(--bg);border-radius:var(--r-sm);margin-top:8px}
 .stk-lain{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:.82rem;color:var(--ink2)}
@@ -2362,7 +2365,8 @@ details.sec.rp-card>p.hint{margin-top:8px}
 .jj-hr{display:flex;gap:10px;align-items:flex-start;padding:9px 6px;border-top:1px solid var(--line);min-height:44px}
 .jj-hl>.jj-hr:first-child{border-top:none}
 .jj-hr.tap{cursor:pointer;border-radius:8px}
-.jj-hr.tap:hover,.jj-hr.tap:active{background:var(--bg)}
+.jj-hr.tap:active{background:var(--bg)}
+@media(hover:hover){.jj-hr.tap:hover{background:var(--bg)}}
 .jj-ht{flex:0 0 46px;font-weight:700;font-size:.86rem;color:var(--ink);padding-top:1px}
 .jj-hm{flex:1;min-width:0;font-size:.82rem}
 .jj-hs{margin-top:12px;padding:8px 6px 2px;font-size:max(12px,.76rem);font-weight:700;color:var(--ink2);border-top:2px solid var(--line)}
@@ -2400,12 +2404,12 @@ body{line-height:1.42}
 .tb-btn{margin-bottom:8px}
 .nav{align-self:flex-end;gap:2px}
 .nav button{min-height:var(--barn);padding:8px 12px;border-radius:12px 12px 0 0;font-size:.9rem}
-.nav button:not(.on):hover{background:rgba(255,255,255,.14)}
+@media(hover:hover){.nav button:not(.on):hover{background:rgba(255,255,255,.14)}}
 .nav button.on{background:var(--bg);color:var(--ink);font-weight:800}
 .nav button.on:focus-visible{outline-color:var(--focus)!important;outline-offset:-4px}
 html[data-tema="terang"] .topbar{border-bottom:1px solid var(--line)}
 html[data-tema="terang"] .nav button.on{background:var(--bg);color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
-html[data-tema="terang"] .nav button:not(.on):hover{background:var(--bg)}
+@media(hover:hover){html[data-tema="terang"] .nav button:not(.on):hover{background:var(--bg)}}
 @media(max-width:940px){
   /* saat digulir, baris pertama naik dan baris menu tetap di atas: isi halaman dapat ruang lebih */
   html:not(.bnav-on) .topbar{top:calc(-1*var(--bar1));row-gap:0;padding:8px 16px 0}
@@ -2441,7 +2445,7 @@ body{padding-bottom:28px}
 .card h2{font-size:1.06rem;font-weight:800;letter-spacing:-.015em;line-height:1.3}
 .fold-h{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;min-height:44px;margin:-10px 0 -4px;cursor:pointer}
 .fold-b{order:9;margin:0 0 0 -6px;width:40px;height:44px;color:var(--ink2);border-radius:var(--r-sm)}
-.fold-h:hover .fold-b{background:var(--bg);color:var(--ink)}
+@media(hover:hover){.fold-h:hover .fold-b{background:var(--bg);color:var(--ink)}}
 .card.folded{padding:4px 16px}
 .card.folded .fold-h{margin:0}
 .card.folded>div:first-child{min-height:44px}
@@ -2478,7 +2482,7 @@ details.sec[open]{padding-bottom:16px}
 .strip .s,.dc-stat .s2{font-size:.8rem;color:var(--ink2);line-height:1.35;margin-top:2px}
 .strip .s.r{color:var(--red);font-weight:700}.strip .s.a{color:var(--amber);font-weight:700}.strip .s.g{color:var(--green);font-weight:700}
 .strip .v.r{color:var(--red)}
-.strip button:hover,.dc-stat:hover{background:var(--bg)}
+@media(hover:hover){.strip button:hover,.dc-stat:hover{background:var(--bg)}}
 .strip button:focus-visible,.dc-stat:focus-visible{outline-offset:-4px}
 .dc-stat.on{border:0;border-left:1px solid var(--line);padding:13px 16px;background:var(--accent-soft);box-shadow:inset 0 -4px 0 var(--accent)}
 .dc-stat.on .l,.dc-stat.on .s2{color:var(--accent-deep)}
@@ -2503,17 +2507,17 @@ details.sec[open]{padding-bottom:16px}
 .btn.sm{min-height:44px;padding:8px 14px;font-size:.88rem}
 .btn.xs{min-height:44px;padding:7px 12px;font-size:.84rem}
 .btn.dark,.btn.orange{background:var(--accent);color:#fff}
-.btn.dark:hover,.btn.orange:hover{background:var(--accent-deep)}
+@media(hover:hover){.btn.dark:hover,.btn.orange:hover{background:var(--accent-deep)}}
 .btn.dark.sm,.btn.dark.xs,.btn.muda{background:var(--accent-soft);color:var(--accent-deep)}
-.btn.dark.sm:hover,.btn.dark.xs:hover,.btn.muda:hover{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+@media(hover:hover){.btn.dark.sm:hover,.btn.dark.xs:hover,.btn.muda:hover{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}}
 .btn.dark.sm.utama,.btn.dark.utama{background:var(--accent);color:#fff}
-.btn.ghost:hover{background:var(--bg)}
+@media(hover:hover){.btn.ghost:hover{background:var(--bg)}}
 .btn.hapus{background:var(--red);color:#fff}
-.btn.hapus:hover{background:#A32B21}
+@media(hover:hover){.btn.hapus:hover{background:#A32B21}}
 .btn.wa{background:var(--green);color:#fff}
 .btn.wa.sm,.btn.wa.xs{background:var(--green-soft);color:#14603A}
 .btn.bayar{background:var(--cash);color:#fff}
-.btn.bayar:hover{background:var(--cash-deep)}
+@media(hover:hover){.btn.bayar:hover{background:var(--cash-deep)}}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.5}
 .btn .ic{flex-shrink:0}
 .btn.utama{min-height:50px;font-size:1rem}
@@ -2524,7 +2528,7 @@ details.sec[open]{padding-bottom:16px}
 .chip,.subtabs button,.jbtn,.selpill,.pillsel{min-height:44px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:#fff;font-size:.86rem;font-weight:600;color:var(--ink2);margin-top:0}
 .chip,.subtabs button{padding:8px 13px}
 .chip.on,.subtabs button.on,.jbtn.active,.selpill.on,.pg-chips .chip.on,html[data-tema="grafit"] .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep);font-weight:800;box-shadow:inset 0 0 0 1px var(--accent)}
-.chip:not(.on):hover,.subtabs button:not(.on):hover,.jbtn:not(.active):hover{border-color:var(--ink2);background:var(--bg)}
+@media(hover:hover){.chip:not(.on):hover,.subtabs button:not(.on):hover,.jbtn:not(.active):hover{border-color:var(--ink2);background:var(--bg)}}
 .chip .n,.seg button .n{font-size:max(12px,.78rem);font-weight:700}
 .subtabs{gap:6px;margin-bottom:12px}
 .seg,.modetabs,.lk-modes,.modetabs.sa-ke{background:#fff;border:1px solid var(--line-strong);border-radius:12px;padding:3px;gap:3px}
@@ -2563,7 +2567,7 @@ details.sec[open]{padding-bottom:16px}
 .tbl th{font-size:.82rem;color:var(--ink);padding:9px 10px;border-bottom:0;box-shadow:inset 0 -2px 0 var(--ink)}
 .tbl td{border-bottom:1px solid var(--line)}
 .tbl.zebra tr:nth-child(even) td{background:none}
-.tbl tr.tap:hover td{background:var(--bg)}
+@media(hover:hover){.tbl tr.tap:hover td{background:var(--bg)}}
 .tblwrap table tr:first-child th{background:#fff}
 .dayhead{width:100%;padding:10px 0;margin:0;min-height:56px;gap:14px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;font:inherit;color:inherit;text-align:left;overflow:visible}
 .dayhead .d,.dayhead .s{display:block;font-size:.96rem;font-weight:800}
@@ -2572,7 +2576,7 @@ details.sec[open]{padding-bottom:16px}
 .dayhead .dh-w i{display:block;height:100%;background:var(--accent)}
 .dayhead .s{margin-left:0;min-width:112px;text-align:right}
 .dayhead .ic{color:var(--ink2);flex-shrink:0}
-.dayhead:hover .d{text-decoration:underline}
+@media(hover:hover){.dayhead:hover .d{text-decoration:underline}}
 .dayhead[aria-expanded=true]{border-bottom-color:var(--line-strong)}
 .daybody{padding:4px 0 12px 16px;border-bottom:1px solid var(--line-strong)}
 @media(max-width:480px){.dayhead .dh-w{display:none}.dayhead .dh-l{flex:1}.daybody{padding-left:0}}
@@ -2630,7 +2634,7 @@ input:not([type=checkbox]):not([type=radio]):focus-visible,select:focus-visible,
 .sc-kron .dtl-box{background:none;padding:0;margin:0!important}
 .mdl-xw{position:sticky;top:0;height:0;z-index:7}
 .mdl-x{position:absolute;right:-12px;top:10px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--ink)}
-.mdl-x:hover{background:var(--accent-soft)}
+@media(hover:hover){.mdl-x:hover{background:var(--accent-soft)}}
 .mdl-h{position:sticky;top:0;z-index:6;background:#fff;margin:0 -22px;padding:20px 66px 10px 22px!important}
 .modal.rol .mdl-h{box-shadow:0 1px 0 var(--line)}
 div.mdl-h{align-items:center!important}
@@ -2658,7 +2662,7 @@ div.mdl-h{align-items:center!important}
 .sheet-list{gap:0;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
 .sheet-list button,.sheet-list a{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 14px;min-height:58px;font-size:.96rem}
 .sheet-list>:first-child{border-top:0}
-.sheet-list button:hover,.sheet-list a:hover{background:var(--bg)}
+@media(hover:hover){.sheet-list button:hover,.sheet-list a:hover{background:var(--bg)}}
 .sheet-list button .sd,.sheet-list a .sd{font-size:.82rem;color:var(--ink2);line-height:1.4}
 .sheet-list button.on{border:0;border-top:1px solid var(--line);box-shadow:inset 4px 0 0 var(--accent)}
 .sheet-list button:focus-visible,.sheet-list a:focus-visible{outline-offset:-4px}
@@ -2701,14 +2705,14 @@ html body.modal-open #toast{bottom:auto}
 .td-seg button{position:relative;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px;font-size:.94rem;font-weight:600;color:var(--ink2);white-space:nowrap}
 .td-seg button.on{color:var(--ink);font-weight:800}
 .td-seg button.on::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:5px;border-radius:4px 4px 0 0;background:var(--accent)}
-.td-seg button:hover{color:var(--ink)}
+@media(hover:hover){.td-seg button:hover{color:var(--ink)}}
 .td-seg button:focus-visible{outline-offset:-4px}
 .td-n{min-width:24px;height:24px;padding:0 7px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;background:var(--bg);color:var(--ink2);font-variant-numeric:tabular-nums}
 .td-n.r{background:var(--red);color:#fff}.td-n.a{background:var(--amber);color:#fff}
 .td-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);min-height:62px}
 .td-r:last-of-type{border-bottom:0}
 .td-m{display:block;width:100%;text-align:left;min-width:0;min-height:44px;padding:2px 6px;margin:0 -6px;border-radius:var(--r-sm)}
-button.td-m:hover{background:var(--bg)}
+@media(hover:hover){button.td-m:hover{background:var(--bg)}}
 .td-m b{display:block;font-size:.98rem;font-weight:700;line-height:1.35}
 .td-m span{display:block;font-size:.84rem;color:var(--ink2);line-height:1.4}
 .td-m span i{font-style:normal;font-weight:700}
@@ -2727,7 +2731,7 @@ button.td-m:hover{background:var(--bg)}
 .ku-p{font-size:.98rem}
 .qgrid{gap:8px}
 .qp{min-height:52px;font-size:1.08rem;border-radius:var(--r-md)}
-.qp:hover{border-color:var(--accent);background:var(--accent-soft)}
+@media(hover:hover){.qp:hover{border-color:var(--accent);background:var(--accent-soft)}}
 .qp .cnt,.k-tile .cnt{background:var(--accent);box-shadow:0 0 0 2px #fff;font-size:max(12px,.78rem);min-width:24px;height:24px;border-radius:12px}
 .qp-x{display:flex;gap:8px;align-items:center;margin-top:10px}
 .qp-x .priceinput{flex:1;min-width:0;width:auto;min-height:48px;font-size:1rem;padding:8px 13px}
@@ -2745,7 +2749,7 @@ button.td-m:hover{background:var(--bg)}
 .kc .cl-hd .ttl{font-size:.94rem;font-weight:700;line-height:1.3}
 .kc .cl-hd .meta{font-size:.8rem;margin-top:1px}
 .kc .cl-x{justify-self:end;width:44px;height:44px;margin-right:-10px;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
-.kc .cl-x:hover{background:var(--red-soft);color:var(--red)}
+@media(hover:hover){.kc .cl-x:hover{background:var(--red-soft);color:var(--red)}}
 .kc .amt{font-size:1rem;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 .kc .cl-e{grid-column:1/-1;background:var(--bg);border-radius:var(--r-md);padding:10px 12px;margin-top:4px}
 .qtyctl{border-radius:var(--r-md);border-color:var(--line-strong)}
@@ -2860,7 +2864,7 @@ button.td-m:hover{background:var(--bg)}
 .sr-p .fld label{margin-bottom:5px}
 .sr-on{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .sr-on button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;border-radius:var(--r-md);background:var(--accent-soft);color:var(--accent-deep);font-size:.86rem;font-weight:700}
-.sr-on button:hover{box-shadow:inset 0 0 0 1.5px var(--accent)}
+@media(hover:hover){.sr-on button:hover{box-shadow:inset 0 0 0 1.5px var(--accent)}}
 .jbtn .sr-n{min-width:22px;height:22px;border-radius:11px;background:var(--accent);color:#fff;font-size:max(12px,.78rem);font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
 
 /* ---------- Pelanggan ---------- */
@@ -2869,7 +2873,7 @@ button.td-m:hover{background:var(--bg)}
 /* ---------- menu Lainnya ---------- */
 .mn-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .mn-g button{display:flex;align-items:flex-start;gap:12px;text-align:left;min-height:76px;padding:13px 14px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:#fff}
-.mn-g button:hover{border-color:var(--accent);background:var(--accent-soft)}
+@media(hover:hover){.mn-g button:hover{border-color:var(--accent);background:var(--accent-soft)}}
 .mn-g .ic{width:22px;height:22px;flex-shrink:0;color:var(--accent-deep);margin-top:1px}
 .mn-g b{display:block;font-size:.98rem;font-weight:800;line-height:1.3}
 .mn-g .ds{display:block;font-size:.82rem;color:var(--ink2);line-height:1.4;margin-top:1px}
@@ -2880,10 +2884,10 @@ button.td-m:hover{background:var(--bg)}
 .ak4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .ak4 button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-lg);background:#fff;font-size:.98rem;font-weight:800;color:var(--ink);line-height:1.2}
 .ak4 button .ic{color:var(--accent);flex-shrink:0;width:24px;height:24px}
-.ak4 button:hover{border-color:var(--accent);background:var(--accent-soft)}
+@media(hover:hover){.ak4 button:hover{border-color:var(--accent);background:var(--accent-soft)}}
 .ak4 button.utm{background:var(--accent);border-color:var(--accent);color:#fff}
 .ak4 button.utm .ic{color:#fff}
-.ak4 button.utm:hover{background:var(--accent-deep)}
+@media(hover:hover){.ak4 button.utm:hover{background:var(--accent-deep)}}
 .ak4 button:active{transform:scale(.98)}
 @media(max-width:560px){.ak4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hn-j .meta{display:block;font-weight:500}
@@ -2920,7 +2924,7 @@ details.kfold,.klain>.card{margin:0}
 .prow .pname,.prow .pchips,.prow .pmeta{display:block}
 .prow .pname{font-size:.95rem}
 .prow .pchips,.prow .pmeta{font-size:.8rem;color:var(--ink2);line-height:1.4}
-.prow .pmain:hover .pname{text-decoration:underline}
+@media(hover:hover){.prow .pmain:hover .pname{text-decoration:underline}}
 .tbl.stk th:last-child,.tbl.stk td:last-child{padding-right:0}
 .tbl.stk td{vertical-align:middle}
 .stk-j{font-weight:700}
@@ -2963,7 +2967,7 @@ details.kfold,.klain>.card{margin:0}
 @media(max-width:480px){.lr-top .jl-v{font-size:2.05rem}.jl.card .jl-k .v{font-size:1rem}}
 .lr-b{display:grid;grid-template-columns:minmax(0,1fr) 190px 122px 16px;gap:4px 16px;align-items:center;width:100%;min-height:56px;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left}
 .lr-b:last-of-type{border-bottom:0}
-button.lr-b:hover .lr-bn b{text-decoration:underline}
+@media(hover:hover){button.lr-b:hover .lr-bn b{text-decoration:underline}}
 .lr-bn b{display:block;font-size:.96rem;font-weight:800}
 .lr-bb{display:flex;align-items:center;gap:10px}
 .lr-bb .tg-b{flex:1;height:8px}
@@ -2982,7 +2986,7 @@ button.lr-b:hover .lr-bn b{text-decoration:underline}
 /* Pelanggan: kampung */
 .kp-b{display:grid;grid-template-columns:minmax(96px,170px) minmax(0,1fr) 44px;gap:14px;align-items:center;width:100%;min-height:46px;padding:4px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:.92rem;font-weight:700;color:var(--ink);text-align:left}
 .kp-b:last-child{border-bottom:0}
-.kp-b:hover span:first-child{text-decoration:underline}
+@media(hover:hover){.kp-b:hover span:first-child{text-decoration:underline}}
 .kp-b.on{color:var(--accent-deep)}
 .kp-b b{text-align:right}
 .dh-w{display:block;height:8px;border-radius:2px;background:var(--accent-soft);overflow:hidden}
@@ -3005,7 +3009,7 @@ button.lr-b:hover .lr-bn b{text-decoration:underline}
 .lk-n .meta,.rk-m .meta,.tl-m .meta{margin-top:2px}
 .tl-m{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .tl-n.linkbtn{font-size:.95rem;font-weight:800;color:var(--ink);text-decoration:none;text-align:left}
-.tl-n.linkbtn:hover,.lk-n b.tap:hover,.rk-n b.tap:hover{text-decoration:underline}
+@media(hover:hover){.tl-n.linkbtn:hover,.lk-n b.tap:hover,.rk-n b.tap:hover{text-decoration:underline}}
 .lk-n b,.rk-n b,.itk-m b,.opn-n b{font-size:.95rem;font-weight:800}
 .lk-modes button{padding:7px 9px;gap:6px}
 .lk-modes{width:auto;max-width:100%}
@@ -3135,7 +3139,7 @@ html[data-huruf="besar"] .tbl.stk .stk-nm b{font-size:.88rem}
 /* tombol teks di dalam kalimat: tulisannya kecil, area ketuknya tetap 44 px */
 .hint .linkbtn,.fs-hk .linkbtn,.meta .linkbtn,.cmp-sim{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}
 /* tiga tombol di kepala halaman tetap satu baris di HP: ikon tombol sekunder dilepas */
-@media(max-width:480px){.pagehead .ph-act:has(>.btn:nth-child(3)) .btn.ghost .ic{display:none}}
+@media(max-width:480px){.pagehead .ph-act:has(>.btn:nth-child(3)) .btn.ghost:not(.hp-lain) .ic{display:none}}
 /* ringkasan hasil di atas tombol simpan */
 .mdl-f:has(>.mdl-r){flex-wrap:wrap}
 .mdl-r{flex:1 1 100%;font-size:.92rem;font-weight:700;font-variant-numeric:tabular-nums}
@@ -3356,7 +3360,7 @@ html.pc .wrap[data-page=overview] .g-dash>.ov-td{grid-column:8/span 5;grid-row:1
 .rl-jh b{font-size:1rem}.rl-jh .meta{flex:1;text-align:right}
 .rl-b{border:1px solid var(--line-strong);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:#fff}
 .rl-n{font-size:1rem;font-weight:700}.rl-n .linkbtn{font:inherit;color:inherit;text-decoration:none;text-align:left;min-height:0;padding:10px 0;margin:-10px 0;line-height:1.5}
-.rl-n .linkbtn:hover .jn-n{text-decoration:underline}
+@media(hover:hover){.rl-n .linkbtn:hover .jn-n{text-decoration:underline}}
 .rl-b>.meta{margin-top:4px}
 .rl-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.rl-a .btn{min-height:44px;margin:0}.rl-a>.meta,.rl-ok{flex:1}
 .rl-ok{display:flex;align-items:center;gap:6px;color:#176B3A}
@@ -3392,6 +3396,26 @@ html.staf .dk-i{display:none}
 @media(max-width:699px){.th-hp{display:block;margin-bottom:14px}.th-hp .thn{margin:0}.kc .thn{display:none}}
 .dk-r input{border:1px solid var(--line-strong);border-radius:12px;background:#fff;padding:0 12px;font:inherit;font-weight:700;font-size:16px;color:var(--ink)}
 .dk-r input:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+
+/* ===== v134 ===== */
+.pay-bar{position:sticky;bottom:12px;z-index:20;margin-top:12px}.pay-bar .pay-simpan{position:static;margin:0;box-shadow:0 6px 20px rgba(20,33,58,.22)}
+@media(max-width:699px){
+  .pay-bar{position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);z-index:60}
+  html.bnav-on .pay-bar{bottom:calc(72px + env(safe-area-inset-bottom));padding-bottom:10px}
+  .pay-bar .pay-simpan{min-height:54px;box-shadow:none}
+  .wrap:has(.pay-bar){padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+}
+.vz-hbl{font-size:.92rem}.vz-hbl .nm{white-space:normal;overflow:visible;line-height:1.35}
+.vz-hbs{display:flex;justify-content:space-between;gap:12px;margin:2px 0 0 26px;font-size:.82rem;color:var(--muted)}
+.vz-krg{color:#8A5200;font-weight:700;text-align:right}
+.fold-b{background:none}
+.stk-k+.card,.stk-k+.cek{margin-top:14px}
+.hp-lain .ic{width:20px;height:20px}
+@media(max-width:699px){html:not(.bnav-on) body:has(.pay-bar):not(.modal-open) #toast{bottom:calc(92px + env(safe-area-inset-bottom))}html.bnav-on body:has(.pay-bar):not(.modal-open) #toast{bottom:calc(162px + env(safe-area-inset-bottom))}}
+@media(max-width:560px){.pk-top{flex-wrap:wrap}.pk-l{flex:1 1 100%}.pk-r{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:space-between}
+  .pk-t{table-layout:auto}.pk-t td:last-child,.pk-t td:last-child *{white-space:normal}.pk-t th,.pk-t td{padding-left:4px;padding-right:4px}}
+.wrap>details.sec>summary,.pay-g details.sec>summary,details.sec>summary{padding-top:8px;padding-bottom:8px;line-height:1.3}
+@media(max-width:699px){.pk-f+.pkt-chips{margin-top:10px}}
 </style>
 </head>
 <body>
@@ -3404,7 +3428,7 @@ html.staf .dk-i{display:none}
   <button class="tb-btn" id="tbCari" onclick="cariModal('')" aria-label="Cari barang, pelanggan, nota" title="Cari cepat (/)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tbt">Cari<span class="tbt-p"> barang, pelanggan, nota</span></span></button>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
-<footer class="app-foot">Toko Charlie POS · versi 133</footer>
+<footer class="app-foot">Toko Charlie POS · versi 134</footer>
 <nav class="bnav" id="bnav" aria-label="Menu bawah"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="modal-bk" id="modalBk"><div class="modal" id="modalBox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -8708,10 +8732,15 @@ function vzScaleLegend(minLb,maxLb){
   return `<div class="vz-scale"><span>${minLb}</span><span class="bar">${VZ_SEQ.filter((c,i)=>i%2===0).map(c=>`<i style="background:${c}"></i>`).join('')}</span><span>${maxLb}</span></div>`;
 }
 /* Batang horizontal (HTML). rows:[{label,sub,v,vl,on,tip}] — satu seri, satu warna */
+/* v134: paket yang salah satu isinya belum punya modal: untungnya kelihatan lebih besar dari sebenarnya */
+function paketModalKurang(nama){
+  const m=/^Paket: (.+)$/.exec(String(nama||''));if(!m)return false;const b=(DB.bundles||[]).find(x=>x.nama===m[1]);
+  return !!b&&(b.items||[]).some(i=>{const p=DB.prod.find(x=>x.id===i.pid);return !p||!((+p.modal||0)>0)});
+}
 function vzHBars(rows,color){
   const max=Math.max(1,...rows.map(r=>Math.max(0,r.v)));
   return `<div class="vz-hb">${rows.map((r,i)=>`<div class="vz-hbr ${r.on?'tap':''}" ${r.on?`onclick="${r.on}"`:''}>
-    <div class="vz-hbl"><span class="rk">${i+1}</span><span class="nm">${esc(r.label)}${r.sub?`<span class="meta"> · ${esc(r.sub)}</span>`:''}</span><b class="vz-hbv">${r.vl}</b></div>
+    <div class="vz-hbl"><span class="rk">${i+1}</span><span class="nm">${esc(r.label)}</span><b class="vz-hbv">${r.vl}</b></div>${r.sub||r.ex?`<div class="vz-hbs"><span>${esc(r.sub||'')}</span>${r.ex?`<span>${r.ex}</span>`:''}</div>`:''}
     <div class="vz-hbt"><div style="width:${Math.max(1.5,Math.max(0,r.v)/max*100).toFixed(1)}%;background:${color||VZ_ONE}"></div></div></div>`).join('')}</div>`;
 }
 /* Batang divergen (naik/turun dari garis tengah). rows:[{label,d,vl}] */
@@ -8953,13 +8982,13 @@ function vLapAnalisa(d1,d2,br,bagian){
       body=`<div class="seg" style="margin:10px 0 4px">${[['omzet','Omzet'],['qty','Jumlah'],['profit','Untung']].map(([k,l])=>`<button class="${m===k?'on':''}" onclick="lapRankM='${k}';render()">${l}</button>`).join('')}</div>`+
         (list.length?vzHBars(list.map(r=>({label:pidNama(r.pid,r.nama),sub:DEPT_LABEL[r.dept]||'',
           v:m==='qty'?r.qty:m==='profit'?r.profit:r.omzet,
-          vl:m==='qty'?r.qty+' pcs':m==='profit'?fmtRp(r.profit)+(r.omzetM?` <span class="meta">${Math.round(r.profit/r.omzetM*100)}%</span>`:''):fmtRp(r.omzet),
+          vl:m==='qty'?r.qty+' pcs':m==='profit'?fmtRp(r.profit):fmtRp(r.omzet),ex:m==='profit'&&r.omzetM?(paketModalKurang(r.nama)?'<b class="vz-krg">modal isi paket belum lengkap</b>':Math.round(r.profit/r.omzetM*100)+'% dari harga jual'):'',
           on:r.pid&&DB.prod.some(p=>p.id===r.pid)?`prodHistModal('${r.pid}')`:`lapProdDetail(${JSON.stringify(r.pName||r.nama).replace(/"/g,'&quot;')},'${d1}','${e}',${all?'null':`'${br}'`})`})),all?VZ_ONE:(BRANCH_COLOR[br]||VZ_ONE)):'<div class="empty">Belum ada penjualan produk lewat kasir di periode ini.</div>');
       const top10=list.reduce((s,r)=>s+(m==='qty'?r.qty:m==='profit'?r.profit:r.omzet),0),totM=prods.reduce((s,r)=>s+(m==='qty'?r.qty:m==='profit'?r.profit:r.omzet),0);
       note=list.length?`${list.length} teratas = ${totM?Math.round(top10/totM*100):0}% dari ${m==='qty'?'jumlah terjual':m==='profit'?'untung barang':'omzet produk'} kasir.${m==='profit'&&noModalN?' Produk tanpa modal tidak ikut.':''} Penjualan lewat cicilan tidak termasuk.`:'';
     }else if(rk==='harga'){
       const h=lapTopHarga(d1,e);const list=h.list.sort((a,b)=>b.qty-a.qty).slice(0,10);const totQ=h.list.reduce((s,r)=>s+r.qty,0);
-      body=list.length?vzHBars(list.map(r=>({label:fmtRp(r.price),sub:fmtRp(r.omzet),v:r.qty,vl:r.qty+'× <span class="meta">'+(totQ?Math.round(r.qty/totQ*100):0)+'%</span>'})),BRANCH_COLOR.harian):'<div class="empty">Belum ada rincian harga harian di periode ini.</div>';
+      body=list.length?vzHBars(list.map(r=>({label:fmtRp(r.price),sub:fmtRp(r.omzet),v:r.qty,vl:r.qty+'×',ex:(totQ?Math.round(r.qty/totQ*100):0)+'% dari jumlah'})),BRANCH_COLOR.harian):'<div class="empty">Belum ada rincian harga harian di periode ini.</div>';
       note=h.tanpa?`${h.tanpa} dari ${h.nTx} transaksi harian dari app lama tidak menyimpan rincian harga.`:'Berapa kali tiap harga barang harian dipakai.';
     }else{
       const c=lapTopCust(d1,e,br);const list=c.list.slice(0,10);
@@ -14904,7 +14933,7 @@ function rkCatRowHtml(r,s,otwM,gi){
   const pel=s?s.why.filter(w=>w==='dicari'||w==='ditunggu'):[];
   return `<div class="rk-cr${_rkFlash===x.id?' flash':''}" id="rkc_${x.id}" data-g="${gi}">
     <div class="rk-m">
-      <div class="rk-n"><b class="tap" onclick="rkCatMenu('${x.id}')">${esc(p?namaLengkap(p):r.nama)}</b></div>
+      <div class="rk-n"><b class="tap" onclick="rkCatMenu('${x.id}')">${p?brgHtml(p):esc(r.nama)}</b></div>
       ${pel.length?`<div class="rk-why">${rkWhyHtml(Object.assign({},s,{why:pel}))}</div>`:''}
       <div class="meta">${info}</div>
       ${r.ket?`<div class="rk-ket">${esc(r.ket)}</div>`:''}
@@ -15072,7 +15101,7 @@ function rkAbaiModal(){
   const L=DB.prod.filter(p=>p.noRestock).sort(cmpNama);
   if(!L.length){closeModal();return toast('Tidak ada barang yang diabaikan')}
   openModal(`<h2>Barang diabaikan (${L.length})</h2><div class="sub">Tidak muncul di saran Restock. Tap <b>Sarankan lagi</b> bila mau dijual lagi.</div>
-  <div style="max-height:56vh;overflow-y:auto;margin-top:8px">${L.map(p=>`<div class="rowitem"><div style="min-width:0"><div class="ttl">${esc(p.nama)}</div>
+  <div style="max-height:56vh;overflow-y:auto;margin-top:8px">${L.map(p=>`<div class="rowitem"><div style="min-width:0"><div class="ttl">${brgHtml(p)}</div>
     <div class="meta">${[p.jenis,p.kategori,'stok '+stokTotal(p)].filter(Boolean).map(esc).join(' · ')}</div></div>
     <button class="btn ghost sm" onclick="rkKembali('${p.id}')">Sarankan lagi</button></div>`).join('')}</div>
   <div class="btnrow"><button class="btn ghost" onclick="rkKembaliSemua()">Sarankan lagi semua</button><button class="btn ghost" onclick="closeModal()">Tutup</button></div>`);
@@ -15082,7 +15111,7 @@ function rkKembaliSemua(){let n=0;DB.prod.forEach(p=>{if(p.noRestock){delete p.n
 function rkMinModal(pid){
   const p=DB.prod.find(x=>x.id===pid);if(!p)return;
   const sr=lkSaranMin(anaVel().m[pid]||0);
-  openModal(`<h2>Minimal stok</h2><div class="sub">${esc(p.nama)} · stok ${stokTotal(p)}. Kalau stok toko + gudang sama atau di bawah angka ini, barang masuk saran Restock.</div>
+  openModal(`<h2>Minimal stok</h2><div class="sub">${brgHtml(p)} · stok ${stokTotal(p)}. Kalau stok toko + gudang sama atau di bawah angka ini, barang masuk saran Restock.</div>
   <div class="fld" style="margin-top:12px"><label>Minimal stok</label><input id="rk_min" inputmode="numeric" value="${+p.minStok||''}" placeholder="0 = tidak dipakai"></div>
   ${sr?`<div class="hint">Saran ${sr} (rata-rata laku sebulan). <button type="button" class="linkbtn" onclick="document.getElementById('rk_min').value=${sr}">Pakai saran</button></div>`:''}
   <div class="btnrow"><button class="btn orange" onclick="rkMinSave('${pid}')">${ic('check')} Simpan</button><button class="btn ghost" onclick="rkMenu('${pid}')">Batal</button></div>`);
@@ -15094,7 +15123,7 @@ function rkMinSave(pid){
 }
 function rkSupModal(pid){
   const p=DB.prod.find(x=>x.id===pid);if(!p)return;
-  openModal(`<h2>Suplier</h2><div class="sub">${esc(p.nama)}</div>
+  openModal(`<h2>Suplier</h2><div class="sub">${brgHtml(p)}</div>
   <div class="fld" style="margin-top:12px"><label>Suplier barang ini</label><select id="rk_sup" class="lk-sel" style="width:100%">${lkSupOpts(p.supId&&supById(p.supId)?p.supId:'')}</select></div>
   <div class="hint">Pilih "+ Suplier baru" untuk menambah suplier. Suplier dipakai untuk mengelompokkan pesanan dan mengirim WA langsung ke nomornya.</div>
   <div class="btnrow"><button class="btn orange" onclick="rkSupSave('${pid}')">${ic('check')} Simpan</button><button class="btn ghost" onclick="rkMenu('${pid}')">Batal</button></div>`);
@@ -15111,7 +15140,7 @@ function rkCatMenu(id){
   const x=rkDbR().find(y=>y.id===id&&y.status==='catatan');if(!x)return closeModal();
   const p=x.pid?DB.prod.find(y=>y.id===x.pid):null,v=anaVel(),sold=p?(v.m[p.id]||0):0,est=rkEstOf(p);
   const act=(on,icn,lb,sd,cls)=>`<button class="${cls||''}" onclick="${on}">${ic(icn)}<span>${lb}${sd?`<span class="sd">${sd}</span>`:''}</span></button>`;
-  openModal(`<h2>${esc(rkNamaLine(x))}</h2><div class="sub">${p?[p.jenis,p.kategori,DEPT_LABEL[prodDept(p)]].filter(Boolean).map(esc).join(' · '):(x.pid?'Barang sudah dihapus dari database':'Barang di luar database')+(x.merk?' · '+esc(x.merk):'')}</div>
+  openModal(`<h2>${rkLineHtml(x)}</h2><div class="sub">${p?[p.jenis,p.kategori,DEPT_LABEL[prodDept(p)]].filter(Boolean).map(esc).join(' · '):(x.pid?'Barang sudah dihapus dari database':'Barang di luar database')+(x.merk?' · '+esc(x.merk):'')}</div>
   <div class="dtl-box">
     <div class="bl"><span>Di catatan</span><b>${x.qty} pcs${est?' · ±'+fmtRp(est*x.qty):''}</b></div>
     ${p?`<div class="bl"><span>Stok</span><b>${stokTotal(p)} (toko ${+p.stoko||0} · gudang ${+p.sgudang||0})</b></div>
@@ -15127,9 +15156,10 @@ function rkCatMenu(id){
   </div>
   <div class="btnrow"><button class="btn ghost" onclick="closeModal()">Tutup</button></div>`);
 }
+function rkLineHtml(x){const p=x.pid?DB.prod.find(y=>y.id===x.pid):null;return p?brgHtml(p):esc(rkNamaLine(x))}
 function rkKetModal(id){
   const x=rkDbR().find(y=>y.id===id&&y.status==='catatan');if(!x)return closeModal();
-  openModal(`<h2>Keterangan</h2><div class="sub">${esc(rkNamaLine(x))} · ${x.qty} pcs</div>
+  openModal(`<h2>Keterangan</h2><div class="sub">${rkLineHtml(x)} · ${x.qty} pcs</div>
   <div class="fld" style="margin-top:12px"><label>Keterangan untuk yang memesan / suplier</label><input id="rk_ket" value="${esc(x.ket||'')}" placeholder="cth: warna coklat, tanya harga dulu" maxlength="120"></div>
   <div class="btnrow"><button class="btn orange" onclick="rkKetSave('${id}')">${ic('check')} Simpan</button><button class="btn ghost" onclick="rkCatMenu('${id}')">Batal</button></div>`);
   setTimeout(()=>{const i=document.getElementById('rk_ket');if(i&&!isNarrow())i.focus()},60);
@@ -15185,7 +15215,7 @@ function rkCatPesanModal(ids){
   ${!one?`<div class="btnrow" style="margin-top:8px"><button class="btn ghost xs" onclick="document.querySelectorAll('.rc-cb').forEach(c=>c.checked=true)">Centang semua</button><button class="btn ghost xs" onclick="document.querySelectorAll('.rc-cb').forEach(c=>c.checked=false)">Hapus centang</button></div>`:''}
   <div class="pick-list" style="max-height:42vh">${L.map(x=>{const p=x.pid?pm[x.pid]:null;
     return `<label class="pick-row dt-row"><input type="checkbox" class="rc-cb" data-id="${x.id}" checked>
-      <div class="pr-m"><div class="pr-n">${esc(p?p.nama:x.nama)}${p&&p.kategori?` <span class="mchip">${esc(p.kategori)}</span>`:''}</div>
+      <div class="pr-m"><div class="pr-n">${p?brgHtml(p):esc(x.nama)}</div>
         <div class="meta">${p?'stok '+stokTotal(p):'di luar database'}${rkCatSupOf(x,pm)?' · '+esc(supLabel(rkCatSupOf(x,pm))):''}${x.ket?' · '+esc(x.ket):''}</div></div>
       <span class="dt-in" onclick="event.preventDefault()"><span class="dt-l">Jml</span><input class="dt-q rc-q" data-id="${x.id}" value="${x.qty}" inputmode="numeric" aria-label="jumlah dipesan"></span></label>`}).join('')}</div>
   <div class="f f2" style="margin-top:10px">
@@ -15300,7 +15330,7 @@ function rkSudahModal(pid){
   const p=DB.prod.find(x=>x.id===pid);if(!p)return;
   const r=rkSaranOf(pid),c=rkCatOf(pid);
   const q=c?c.qty:r?rkQtyOf(r):Math.max(1,+p.minOrder||1);
-  openModal(`<h2>Sudah dipesan</h2><div class="sub">${esc(p.nama)} · stok ${stokTotal(p)}${c?' · dari catatan belanja':''}</div>
+  openModal(`<h2>Sudah dipesan</h2><div class="sub">${brgHtml(p)} · stok ${stokTotal(p)}${c?' · dari catatan belanja':''}</div>
   <div class="f f2">
     <div class="fld"><label>Jumlah dipesan</label><input id="rs_q" inputmode="numeric" value="${q}"></div>
     <div class="fld"><label>Tanggal pesan</label><input id="rs_t" type="date" value="${todayStr()}" max="${todayStr()}"></div>
@@ -15343,7 +15373,7 @@ function rkOtwHtml(){
     ${ord.map(k=>{const G=g[k],[tgl,sid]=k.split('|'),pcs=G.reduce((s,x)=>s+(+x.qty||0),0),ids=G.map(x=>x.id);
       return `<div class="rk-gh"><b>${tgl?fmtTglS(tgl):'-'}</b><span class="meta">${esc(sid&&supById(sid)?supLabel(sid):'Tanpa suplier')} · ${G.length} barang · ${pcs} pcs${tgl?' · '+pgUmurOr(tgl):''}</span>${tgl&&tgl<=lama?'<span class="badge a">belum datang lebih dari 2 minggu</span>':''}<span class="spacer"></span>
         <button class="btn ghost xs" onclick="rkTerimaModal(${jsa(ids.join(','))}.split(','))">Terima semua</button></div>
-        ${G.map(x=>{const p=x.pid?pm[x.pid]:null,bisa=!!p||!x.pid;return `<div class="rowitem"><div style="min-width:0"><div class="ttl">${esc(p?p.nama:x.nama)}${(p?p.kategori:x.merk)?` <span class="mchip">${esc(p?p.kategori:x.merk)}</span>`:''}</div>
+        ${G.map(x=>{const p=x.pid?pm[x.pid]:null,bisa=!!p||!x.pid;return `<div class="rowitem"><div style="min-width:0"><div class="ttl">${p?brgHtml(p):esc(x.nama)+(x.merk?` <span class="mchip">${esc(x.merk)}</span>`:'')}</div>
           <div class="meta">${x.qty} pcs${x.qtyPesan?' (sisa dari '+x.qtyPesan+')':''}${x.hb?' · '+fmtRp(x.hb)+'/pcs':''}${(x.dcIds||[]).length?' · ditunggu pelanggan':''}${x.ket?' · '+esc(x.ket):''}${p?'':x.pid?' · produk sudah dihapus':' · di luar database'}</div></div>
           <span style="display:flex;gap:6px;flex-shrink:0">${bisa?`<button class="btn dark sm" onclick="rkTerimaModal(['${x.id}'])">Terima</button>`:''}<button class="btn ghost xs" style="padding:5px 8px" onclick="rkLineMenu('${x.id}')" aria-label="Menu pesanan">${ic('more')}</button></span></div>`}).join('')}`}).join('')}
     ${leg.length?`<div class="rk-gh"><b>Dari Barang dicari</b><span class="meta">${leg.length} catatan berstatus Dipesan</span></div>
@@ -15358,7 +15388,7 @@ function rkDatangHtml(){
     .sort((a,b)=>String(b.tglDatang||b.tglBatal||'').localeCompare(String(a.tglDatang||a.tglBatal||'')));
   if(!L.length)return '';
   return `<details class="sec" id="rkDatang" style="margin-top:14px;background:#fff"><summary style="text-transform:none;letter-spacing:0;font-size:.84rem;color:var(--ink)">Riwayat 30 hari: ${L.filter(x=>x.status==='datang').length} diterima${L.some(x=>x.status==='batal')?', '+L.filter(x=>x.status==='batal').length+' batal':''}</summary>
-    ${L.map(x=>{const p=x.pid?pm[x.pid]:null;return `<div class="rowitem"><div style="min-width:0"><div class="ttl">${esc(p?p.nama:x.nama)}</div>
+    ${L.map(x=>{const p=x.pid?pm[x.pid]:null;return `<div class="rowitem"><div style="min-width:0"><div class="ttl">${p?brgHtml(p):esc(x.nama)}</div>
       <div class="meta">${x.status==='batal'?'batal '+fmtTglS(x.tglBatal):'diterima '+fmtTglS(x.tglDatang)+(x.ke?' ke '+x.ke:'')}${x.tgl?' · dipesan '+fmtTglS(x.tgl):''}${x.supId&&supById(x.supId)?' · '+esc(supLabel(x.supId)):''}${x.pid?'':' · di luar database'}</div></div>
       <span class="badge ${x.status==='batal'?'n':'g'}">${x.status==='batal'?'Batal':x.qty+' pcs'}</span></div>`}).join('')}
   </details>`;
@@ -15377,7 +15407,7 @@ function rkTerimaModal(ids){
   <div class="pick-list" style="max-height:52vh">${L.map(x=>{const p=x.pid?pm[x.pid]:null,bebas=!x.pid,ok=!!p||bebas,s=supById(x.supId||''),hb=+x.hb||(p?+p.hargaBeli||0:0);
     return `<label class="pick-row dt-row">
     <input type="checkbox" class="rt-cb" data-id="${x.id}" ${ok?'checked':'disabled'}>
-    <div class="pr-m"><div class="pr-n">${esc(p?p.nama:x.nama)}${(p?p.kategori:x.merk)?` <span class="mchip">${esc(p?p.kategori:x.merk)}</span>`:''}</div>
+    <div class="pr-m"><div class="pr-n">${p?brgHtml(p):esc(x.nama)+(x.merk?` <span class="mchip">${esc(x.merk)}</span>`:'')}</div>
       <div class="meta">dipesan ${x.qty} pcs${x.tgl?' · '+fmtTglS(x.tgl):''}${s?' · '+esc(s.nama):''}${p?' · stok toko '+(+p.stoko||0)+' / gdg '+(+p.sgudang||0):bebas?' · di luar database, stok tidak bertambah':' · produk sudah dihapus, batalkan saja'}</div></div>
     ${ok?`<span class="dt-in" onclick="event.preventDefault()"><span class="dt-l">Jml</span><input class="dt-q rt-q" data-id="${x.id}" value="${x.qty}" inputmode="numeric" aria-label="jumlah datang">
       ${p?`<span class="dt-l">Harga beli/pcs</span><input class="dt-h rt-h" data-id="${x.id}" value="${hb?fmtIn(hb):''}" inputmode="numeric" placeholder="Rp" oninput="liveDots(this)" aria-label="harga beli per pcs">`:''}</span>`:''}</label>`}).join('')}</div>
@@ -15420,7 +15450,7 @@ function rkTerimaSave(){
   openModal(`<h2>Barang diterima</h2>
     ${naik.length?`<div class="mh" style="margin-top:4px">Harga beli naik (${naik.length})</div>
       <div class="hint" style="margin:2px 0 6px">Modal belum diubah. Naikkan modal sebesar selisih harga beli, atau ubah sendiri di Edit produk.</div>
-      ${naik.map(n=>{const d=n.baru-n.lama;return `<div class="rowitem"><div style="min-width:0"><div class="ttl">${esc(n.p.nama)}</div>
+      ${naik.map(n=>{const d=n.baru-n.lama;return `<div class="rowitem"><div style="min-width:0"><div class="ttl">${brgHtml(n.p)}</div>
         <div class="meta">harga beli ${fmtRp(n.lama)} → <b>${fmtRp(n.baru)}</b> (+${fmtRp(d)}, +${Math.round(d/n.lama*100)}%) · modal ${fmtRp(n.p.modal||0)} · jual ${fmtRp(n.p.jual||0)}</div></div>
         <button class="btn ghost sm" id="mn_${n.p.id}" onclick="beliNaikModal('${n.p.id}',${d},this)">Modal +${fmtRpS(d)}</button></div>`}).join('')}`:''}
     ${kabar.length?`<div class="mh" style="margin-top:${naik.length?14:4}px">Kabari pelanggan (${kabar.length})</div>
@@ -15436,7 +15466,7 @@ function rkTerimaSave(){
 function rkLineMenu(id){
   const x=rkDbR().find(y=>y.id===id);if(!x)return;
   const p=x.pid?DB.prod.find(y=>y.id===x.pid):null,bisa=!!p||!x.pid;
-  openModal(`<h2>${esc(p?p.nama:x.nama)}</h2><div class="sub">Dipesan ${x.qty} pcs · ${fmtTglS(x.tgl)}${x.supId&&supById(x.supId)?' · '+esc(supLabel(x.supId)):''}${x.ket?' · '+esc(x.ket):''}</div>
+  openModal(`<h2>${p?brgHtml(p):esc(x.nama)}</h2><div class="sub">Dipesan ${x.qty} pcs · ${fmtTglS(x.tgl)}${x.supId&&supById(x.supId)?' · '+esc(supLabel(x.supId)):''}${x.ket?' · '+esc(x.ket):''}</div>
   <div class="sheet-list">
     ${bisa&&x.status==='dipesan'?`<button onclick="rkTerimaModal(['${id}'])">${ic('check')}<span>Terima barang<span class="sd">${p?'Stok bertambah, harga beli tercatat':'Barang di luar database: tandai sudah datang'}</span></span></button>`:''}
     <button onclick="rkUbahQtyModal('${id}')">${ic('edit')}<span>Ubah jumlah dipesan</span></button>
@@ -15447,7 +15477,7 @@ function rkLineMenu(id){
 }
 function rkUbahQtyModal(id){
   const x=rkDbR().find(y=>y.id===id);if(!x)return;
-  openModal(`<h2>Ubah jumlah dipesan</h2><div class="sub">${esc(rkNamaLine(x))}</div>
+  openModal(`<h2>Ubah jumlah dipesan</h2><div class="sub">${rkLineHtml(x)}</div>
   <div class="fld" style="margin-top:12px"><label>Jumlah</label><input id="rq_n" inputmode="numeric" value="${x.qty}"></div>
   <div class="btnrow"><button class="btn orange" onclick="rkUbahQtySave('${id}')">${ic('check')} Simpan</button><button class="btn ghost" onclick="rkLineMenu('${id}')">Batal</button></div>`);
 }
@@ -18482,7 +18512,7 @@ function vKasirPay(){
       <div class="btnrow" style="margin-top:10px"><button class="btn ghost sm" type="button" onclick="resetPTime()">Pakai jam sekarang</button></div>
       <div class="hint">Toko ramai? Catat di buku dulu, lalu isi belakangan dengan tanggal dan jam yang sebenarnya.</div>
     </details>
-    <button type="button" class="btn bayar pay-simpan" onclick="checkout()">Simpan <span class="mn" id="pTot2">${fmtRp(tot)}</span></button>
+    <div class="pay-bar"><button type="button" class="btn bayar pay-simpan" onclick="checkout()">Simpan <span class="mn" id="pTot2">${fmtRp(tot)}</span></button></div>
     </div>
   </div>`;
 }
@@ -18619,7 +18649,7 @@ function vStokProduk(){
   return `
   <div class="pagehead"><div><h1>Stok</h1><p>${list.length} barang, ${unit.toLocaleString('id-ID')} pcs di ${DEPT_LABEL[stokDept]}</p></div>
     <div class="ph-act">
-      ${hp?`<button type="button" class="btn dark" data-tetap="1" onclick="stokMenu()">Menu stok</button>`:`<button type="button" class="btn ghost" onclick="stokToolsModal()">${ic('tool')} Alat & cetak</button>
+      ${hp?`<button type="button" class="btn ghost" data-tetap="1" onclick="stokMenu()">Menu stok</button><button type="button" class="btn dark" onclick="prodModal()">${ic('plus')} Barang baru</button>`:`<button type="button" class="btn ghost" onclick="stokToolsModal()">${ic('tool')} Alat & cetak</button>
       <button type="button" class="btn ghost" onclick="bdModal()">${ic('truck')} Barang datang</button>
       <button type="button" class="btn dark" onclick="prodModal()">${ic('plus')} Produk</button>`}</div>
   </div>
@@ -18636,7 +18666,7 @@ function vStokProduk(){
       ${(typeof lzRows==='function'?lzRows:(l,f)=>l.map(f).join(''))(rows,tr)}</table></div>`}`}
     ${list.length>LIM?`<div class="btnrow" style="align-items:center"><span class="hint" style="margin:0">${stokShowAll?'Menampilkan semua '+list.length+' barang':'Menampilkan '+LIM+' dari '+list.length}</span>
       <button type="button" class="btn ghost sm" onclick="stokShowAll=!stokShowAll;render()">${stokShowAll?'Tampilkan '+LIM+' saja':'Tampilkan semua ('+list.length+')'}</button></div>`:''}
-  </div>${hp?`<div class="btnrow"><button type="button" class="btn ghost" onclick="prodModal()">${ic('plus')} Tambah barang baru</button></div>`:''}${hp?cekH+(list.length?`<div class="card">${nilaiH}</div>`:''):''}`;
+  </div>${hp?cekH+(list.length?`<div class="card">${nilaiH}</div>`:''):''}`;
 }
 
 /* ---------- Cicilan ---------- */
@@ -21010,8 +21040,14 @@ function foldPasang(){
 (function(){const _r=render;render=function(){const x=_r.apply(this,arguments);try{foldPasang()}catch(e){console.warn('fold',e)}return x};try{foldPasang()}catch(e){}})();
 
 /* ===================== v107: CATATAN VERSI ===================== */
-const APP_VERSI='133';
+const APP_VERSI='134';
 const CATATAN_VERSI=[
+ {v:'134',tgl:'29 Des 2026',baru:[
+   'Tombol Barang baru di Stok pindah ke atas, di sebelah Menu stok.',
+   'Tombol Simpan di Pembayaran selalu terlihat, tidak perlu menggulir sampai bawah.',
+   'Persen untung di Laporan ditulis terpisah dari rupiahnya, dan nama barang tampil utuh.',
+   'Restock: nama barang di Sedang dipesan memakai label jenis.'],
+  uji:['Kasir: isi barang, tekan Bayar, lihat tombol Simpan tetap di bawah layar.']},
  {v:'133',tgl:'29 Des 2026',baru:[
    'Jenis barang tampil sebagai label berwarna di depan nama: kuning elektronik, oranye furniture, hijau aluminium.',
    'Diskon memberi saran harga dari kebiasaan diskonmu. Untuk belanja banyak barang, ketik total yang dibayar dan app membagi potongannya.',
