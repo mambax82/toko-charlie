@@ -3337,6 +3337,36 @@ html.pc .wrap[data-page=overview] .g-dash>.ov-td{grid-column:8/span 5;grid-row:1
 .pc-r .lr-bb{grid-column:1/-1;grid-row:2}
 .pc-l .lr-top .jl-v{font-size:2.2rem}
 @media print{html.pc body{padding-left:0}}
+
+/* ===== v132: label jenis barang, restock dari penjualan ===== */
+.jns{display:inline-block;border-radius:6px;padding:1px 8px;margin-right:3px;font-size:.86em;font-weight:700;line-height:1.5;background:#E3E8F1;color:#33405C;white-space:nowrap}
+.jns.furniture{background:#FCE3D6;color:#7A2E08}.jns.elektronik{background:#FBEBC2;color:#694700}.jns.aluminium{background:#D0F0E1;color:#0B5337}.jns.pecahbelah{background:#FADFE9;color:#7D1F48}
+.rl{margin-bottom:14px}
+.rl-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.rl-h .btn{flex:none}
+.rl-hr{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.rl-hr .chip{min-height:44px}
+.rl-bebas{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:12px;padding:0 12px;min-height:44px;background:#fff;font-weight:600}
+.rl-bebas.on{border:2px solid var(--accent);background:var(--accent-soft)}
+.rl-bebas input{width:44px;border:0;background:none;font:inherit;font-size:16px;font-weight:700;text-align:right;padding:8px 0;min-height:40px;color:inherit}
+.rl-bebas:focus-within{outline:3px solid var(--accent);outline-offset:2px}.rl-bebas input:focus{outline:none;box-shadow:none}
+.rl-seg{width:100%;margin-bottom:6px}.rl-seg button{flex:1;min-height:44px}
+.rl-j{border-top:1px solid var(--line)}
+.rl-jh{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 2px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rl-jh b{font-size:1rem}.rl-jh .meta{flex:1;text-align:right}
+.rl-b{border:1px solid var(--line-strong);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:#fff}
+.rl-n{font-size:1rem;font-weight:700}.rl-n .linkbtn{font:inherit;color:inherit;text-decoration:none;text-align:left;min-height:0;padding:10px 0;margin:-10px 0;line-height:1.5}
+.rl-n .linkbtn:hover .jn-n{text-decoration:underline}
+.rl-b>.meta{margin-top:4px}
+.rl-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.rl-a .btn{min-height:44px;margin:0}.rl-a>.meta,.rl-ok{flex:1}
+.rl-ok{display:flex;align-items:center;gap:6px;color:#176B3A}
+.rl-ck{display:grid;gap:8px;margin-top:12px}
+.rl-ck button{display:block;text-align:left;border:1px solid var(--line-strong);border-radius:12px;background:#fff;padding:11px 14px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.rl-ck button.on{border:2px solid var(--accent);background:var(--accent-soft);padding:10px 13px}
+.rl-ck .meta{display:block;margin-top:2px}
+.rl-hal{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}.rl-hal input{width:22px;height:22px}
+@media (min-width:700px){.rl-b{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center}.rl-b>.rl-n,.rl-b>.meta{grid-column:1}.rl-b>.rl-a{grid-column:2;grid-row:1/span 3;margin:0;flex-wrap:nowrap}}
+@media (max-width:560px){.rl-seg button{padding:6px 4px;font-size:.84rem;line-height:1.25}.rl-seg .n{display:block;margin:0}.rl-a{flex-wrap:nowrap;gap:6px}.rl-a .btn{padding:0 11px;white-space:nowrap}.rl-a .sp-qc{flex:0 1 auto;min-width:0}.rl-a .sp-qc input{width:38px;min-width:0}.rl-h .btn{padding:0 14px}}
 </style>
 </head>
 <body>
@@ -3349,7 +3379,7 @@ html.pc .wrap[data-page=overview] .g-dash>.ov-td{grid-column:8/span 5;grid-row:1
   <button class="tb-btn" id="tbCari" onclick="cariModal('')" aria-label="Cari barang, pelanggan, nota" title="Cari cepat (/)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tbt">Cari<span class="tbt-p"> barang, pelanggan, nota</span></span></button>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
-<footer class="app-foot">Toko Charlie POS · versi 131</footer>
+<footer class="app-foot">Toko Charlie POS · versi 132</footer>
 <nav class="bnav" id="bnav" aria-label="Menu bawah"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="modal-bk" id="modalBk"><div class="modal" id="modalBox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -4000,6 +4030,15 @@ function namaLengkap(p,nama){
   out.push(n);
   if(m&&low.indexOf(m.toLowerCase())<0&&m.toLowerCase()!==j.toLowerCase())out.push(m);
   return out.join(' ');
+}
+/* v132: jenis barang sebagai label berwarna menurut departemen; MIXER ditulis Mixer, TV tetap TV */
+function jenisRapi(j){j=String(j||'').trim().replace(/\s+/g,' ');return j.length>3&&j===j.toUpperCase()&&/[A-Z]/.test(j)?j.charAt(0)+j.slice(1).toLowerCase():j}
+function brgHtml(p,nama,opsi){
+  const n=String(nama||(p&&p.nama)||'').trim();if(!p)return esc(n);
+  const j=jenisRapi(p.jenis),m=String(p.kategori||'').trim(),low=n.toLowerCase();
+  const sisa=j&&low.startsWith(j.toLowerCase()+' ')?n.slice(j.length+1).trim():n;   /* "Etalase 1.5m" jadi label Etalase + 1.5m */
+  const isi=sisa+(m&&!low.includes(m.toLowerCase())&&m.toLowerCase()!==j.toLowerCase()?' '+m:'');
+  return (j?`<span class="jns ${prodDept(p)}">${esc(j)}</span> `:'')+`<span class="jn-n">${esc(isi)}</span>`;
 }
 function pidNama(pid,nama){const p=pid?DB.prod.find(x=>x.id===pid):null;return namaLengkap(p,nama||(p&&p.nama)||'')}
 function txNama(t){return t?String(pidNama(t.pid,t.pName)||'').replace(/\s*[\u2013\u2014]\s*/g,', '):''}   /* tanda pisah dari nama barang versi lama ditampilkan sebagai koma */
@@ -14775,11 +14814,12 @@ function vStokRestock(){
   const nSel=rkSelN(),pad=nSel||(rkMode==='cek'&&rkSaranOpen());
   const html=`
   <div class="pagehead">
-    <div><h1>Restock</h1><p>Catat yang mau dibeli, tandai sudah dipesan, lalu terima saat barang datang.</p></div>
+    <div><h1>Restock</h1><p>Cek barang yang laku, pilih yang mau dipesan, lalu terima saat barang datang.</p></div>
     <div class="spacer"></div>
     <div class="ph-act"><button class="btn ghost" onclick="rkLainnya()">${ic('more')} Lainnya</button></div>
   </div>
   ${rkAlurHtml()}
+  ${rlHtml()}
   ${rkCatHtml(N)}
   ${rkOtwHtml()}
   ${rkSaranHtml(N)}
@@ -14808,7 +14848,7 @@ function rkCatHtml(N){
   const rows=rkCatRows(),by={};N.forEach(r=>{by[r.pid]=r});
   const otwM=rkOtwMap();
   const head=`<div class="rk-cath"><div style="min-width:0"><h2>Catatan belanja</h2><div class="sub" id="rkCatSum">${rkCatSumTxt(rows.map(r=>r.x))}</div></div>
-    <div class="rk-catact"><button class="btn orange sm" onclick="rkCariTambah()">${ic('plus',14)} Tambah barang</button>${rows.length?`<button class="btn ghost sm" onclick="rkCatSalin()">${ic('copy',14)} Salin / WA</button><button class="btn dark sm" onclick="rkCatPesanModal()">${ic('truck',14)} Sudah dipesan</button>`:''}</div></div>`;
+    <div class="rk-catact"><button class="btn orange sm" onclick="rkCariTambah()">${ic('plus',14)} Tambah barang</button>${rows.length?`<button class="btn ghost sm" onclick="rkCatSalin()">${ic('copy',14)} Salin / WA</button><button class="btn ghost sm" onclick="rlCetakModal('pesan')">${ic('print',14)} Cetak</button><button class="btn dark sm" onclick="rkCatPesanModal()">${ic('truck',14)} Sudah dipesan</button>`:''}</div></div>`;
   if(!rows.length)return `<div class="card rk-cat" id="rkCat">${head}
     <div class="empty rk-catempty">Catatan masih kosong.<br>Masukkan barang yang mau dibeli lewat <b>Tambah barang</b>${N.length?', atau pilih dari saran app':''}.<br>Setelah dikonfirmasi dan dipesan, tap <b>Sudah dipesan</b>.${N.length?`<div style="margin-top:12px"><button type="button" class="btn ghost sm" onclick="rkSaranBukaKe()">Lihat saran app (${N.length})</button></div>`:''}</div></div>`;
   const {g,keys}=rkCatGroups(rows);
@@ -15128,7 +15168,7 @@ function rkCatPesanSave(){
     const q=qv[x.id]>0?qv[x.id]:(+x.qty||0);if(!(q>0))return;
     const p=x.pid?pm[x.pid]:null;
     const s2=sid||(x.supId&&supById(x.supId)?x.supId:'')||(p&&p.supId&&supById(p.supId)?p.supId:'');
-    x.status='dipesan';x.qty=q;x.tgl=tgl;
+    x.status='dipesan';x.qty=q;x.tgl=tgl;if(tgl===todayStr())x.jp=nowTime();
     if(s2)x.supId=s2;else delete x.supId;
     if(p&&(+p.hargaBeli||0)>0)x.hb=+p.hargaBeli;
     if(note)x.ket=[x.ket,note].filter(Boolean).join(' · ');
@@ -15258,7 +15298,7 @@ function rkOtwHtml(){
   return `<div class="card rk-otw" id="rkOtw" style="margin-top:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>Sedang dipesan</h2>
       <div class="sub">Tap <b>Terima</b> saat barang datang: stok bertambah dan harga beli terakhir tercatat.</div></div>
-      ${L.length>1?`<button class="btn dark sm" onclick="rkTerimaModal()">${ic('check',14)} Terima barang</button>`:''}</div>
+      ${L.length?`<button class="btn ghost sm" onclick="rlCetakModal('otw')">${ic('print',14)} Cetak</button>`:''}${L.length>1?`<button class="btn dark sm" onclick="rkTerimaModal()">${ic('check',14)} Terima barang</button>`:''}</div>
     ${ord.map(k=>{const G=g[k],[tgl,sid]=k.split('|'),pcs=G.reduce((s,x)=>s+(+x.qty||0),0),ids=G.map(x=>x.id);
       return `<div class="rk-gh"><b>${tgl?fmtTglS(tgl):'-'}</b><span class="meta">${esc(sid&&supById(sid)?supLabel(sid):'Tanpa suplier')} · ${G.length} barang · ${pcs} pcs${tgl?' · '+pgUmurOr(tgl):''}</span>${tgl&&tgl<=lama?'<span class="badge a">belum datang lebih dari 2 minggu</span>':''}<span class="spacer"></span>
         <button class="btn ghost xs" onclick="rkTerimaModal(${jsa(ids.join(','))}.split(','))">Terima semua</button></div>
@@ -18646,7 +18686,7 @@ function vScaffPage(){
   /* tandai lewat rencana kembali (per tanggal) */
   let chg=false;
   DB.tx.forEach(t=>{if(t.type==='scaff'&&t.status==='active'&&scaffIsOverdue(t)){t.status='overdue';chg=true}});
-  if(chg)saveTx();
+  if(chg&&!hanyaLihat())saveTx();
   const act=scaffActiveList(),done=DB.tx.filter(t=>t.type==='scaff'&&t.status==='completed').slice().reverse();
   const T=scaffTotal(),pakai=scaffInUse(),pc=T?Math.round(pakai/T*100):0;
   const kurang=done.filter(t=>(t.kurang||0)>0&&!t.kurangLunas),telat=act.filter(t=>t.status==='overdue').length;
@@ -20935,8 +20975,13 @@ function foldPasang(){
 (function(){const _r=render;render=function(){const x=_r.apply(this,arguments);try{foldPasang()}catch(e){console.warn('fold',e)}return x};try{foldPasang()}catch(e){}})();
 
 /* ===================== v107: CATATAN VERSI ===================== */
-const APP_VERSI='131';
+const APP_VERSI='132';
 const CATATAN_VERSI=[
+ {v:'132',tgl:'29 Des 2026',baru:[
+   'Restock sekarang dimulai dari barang yang laku, tidak bergantung pada angka stok. Rentang harinya bisa dipilih atau diisi sendiri.',
+   'Tiap barang tinggal ditekan Pesan atau Masih ada. Jumlahnya sudah terisi sesuai yang laku.',
+   'Cetak lembar cek dan daftar pesanan, dipisah per jenis barang, dengan kolom merk.'],
+  uji:['Buka Stok, lalu Restock. Pilih rentang hari, tekan Cetak.']},
  {v:'131',tgl:'24 Des 2026',baru:[
    'Tampilan komputer: menu ada di sisi kiri dan semua halaman langsung terlihat.',
    'Laporan di komputer memakai layar penuh: omzet, grafik, rincian cabang, dan uang di luar bersebelahan.',
@@ -23604,6 +23649,168 @@ function jjHariModal(d){
   <div class="btnrow"><button type="button" class="btn ghost" onclick="closeModal()">Tutup</button></div>`);
 }
 
+</script>
+<script>
+/* ===================== RESTOCK DARI PENJUALAN (v132) =====================
+   Daftar barang laku dalam rentang hari pilihan sendiri, tanpa melihat angka stok (stok sering belum dicatat).
+   Hitungan per barang diputar menurut waktu: terjual menambah, sudah dipesan / barang masuk mengurangi (tidak di bawah 0).
+   Jadi yang tersisa adalah barang yang laku dan belum diganti. Isi paket dan cicilan ikut (anaEvents).
+   "Pesan" memasukkan ke catatan belanja yang sudah ada (pos3_restock_log). "Masih ada" disimpan di perangkat ini
+   (tc_rl_ada: kunci -> tanggal laku terakhir) dan batal sendiri begitu barang itu laku lagi.
+   Aluminium tidak ikut karena dibuat sendiri. */
+const RL_HARI=[[7,'1 minggu'],[14,'2 minggu'],[30,'30 hari'],[60,'60 hari'],[90,'90 hari']];
+let rlSeg='belum',rlBuka={},_rlQ={},_rlTap=0;
+function rlHari(){let n=30;try{n=parseInt(localStorage.getItem('tc_rl_hari'))||30}catch(e){}return Math.min(730,Math.max(1,n))}
+function rlSetHari(n){n=parseInt(String(n).replace(/\D/g,''))||0;if(!(n>=1))return toast('Isi jumlah hari');
+  try{localStorage.setItem('tc_rl_hari',String(Math.min(730,n)))}catch(e){}_rlQ={};render()}
+function rlAdaMap(){try{const o=JSON.parse(localStorage.getItem('tc_rl_ada')||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+function rlAdaSet(k,v){const o=rlAdaMap();if(v)o[k]=v;else delete o[k];try{localStorage.setItem('tc_rl_ada',JSON.stringify(o))}catch(e){}}
+function rlJenis(p,j){j=jenisRapi(p?p.jenis:j);return j||'Jenis belum diisi'}
+/* satu baris per barang: {k,p,nama,merk,jenis,q,laku,last,warna,otw} */
+function rlData(hari){
+  const awal=addDays(todayStr(),-(hari-1)),pm=lapProdMap(),tm={},M={},luar=n=>'n:'+anaN(n);
+  DB.tx.forEach(t=>{tm[t.id]=t});
+  const tambah=(k,t,q,j)=>(M[k]=M[k]||{ev:[],warna:{},last:'',laku:0}).ev.push({t,q,j});
+  anaEvents().forEach(e=>{
+    if(e.d<awal||!(e.q>0))return;
+    const p=e.pid?pm[e.pid]:null,dept=p?prodDept(p):e.dept;
+    if(dept==='aluminium'||dept==='bekas')return;
+    if(p&&p.noRestock)return;
+    const nama=p?p.nama:String(e.nama||'').trim();if(!p&&(!nama||nama==='-'))return;
+    const x=e.tid?tm[e.tid]:null,k=p?p.id:luar(nama);
+    tambah(k,e.d+'T'+((x&&x.time)||'00:00'),e.q,1);
+    const m=M[k];m.p=p;m.nama=m.nama||nama;m.dept=dept;m.laku+=e.q;if(e.d>m.last)m.last=e.d;
+    if(x&&x.warna)m.warna[x.warna]=(m.warna[x.warna]||0)+e.q;
+  });
+  const L=rkDbR(),datang={};
+  L.forEach(x=>{
+    if(x.status!=='dipesan'&&x.status!=='datang')return;
+    if(x.status==='datang'&&x.pid)datang[x.pid+'|'+x.tglDatang]=1;
+    const k=x.pid||luar(x.nama);if(M[k]&&(x.tgl||'')>=awal)tambah(k,x.tgl+'T'+(x.jp||'23:59'),+x.qty||0,2);
+  });
+  /* barang masuk yang tidak lewat pesanan di app */
+  stokLogDb().forEach(e=>{if(!e||e.j!=='masuk'||!M[e.pid])return;const d=String(e.t||'').slice(0,10),n=(+e.dt||0)+(+e.dg||0);
+    if(d>=awal&&n>0&&!datang[e.pid+'|'+d])tambah(e.pid,String(e.t).slice(0,16),n,2)});
+  const cat=rkCatMap(),catL={};L.forEach(x=>{if(x.status==='catatan'&&!x.pid)catL[luar(x.nama)]=x});
+  const otw=rkOtwMap(),ada=rlAdaMap(),out=[];
+  Object.keys(M).forEach(k=>{
+    const m=M[k];let s=0;m.ev.sort((a,b)=>a.t.localeCompare(b.t)||a.j-b.j).forEach(e=>{s=e.j===1?s+e.q:Math.max(0,s-e.q)});
+    const c=m.p?cat[k]:catL[k];if(s<=0&&!c)return;
+    out.push({k,p:m.p,nama:m.nama,merk:m.p?(m.p.kategori||'').trim():'',jenis:m.p?rlJenis(m.p):'Di luar database',dept:m.dept,q:Math.max(1,s),laku:m.laku,last:m.last,
+      warna:Object.entries(m.warna).sort((a,b)=>b[1]-a[1]),otw:m.p?(otw[k]||0):0,cat:c||null,st:c?'pesan':ada[k]&&ada[k]>=m.last?'ada':'belum'});
+  });
+  return out.sort((a,b)=>rlUrutJ(a.jenis,b.jenis)||b.q-a.q||a.nama.localeCompare(b.nama,'id'));
+}
+function rlUrutJ(a,b){const l=x=>x==='Di luar database'?2:x==='Jenis belum diisi'?1:0;return (l(a)-l(b))||a.localeCompare(b,'id',{sensitivity:'base'})}
+function rlGrup(L){const g={},ord=[];L.forEach(r=>{const k=r.jenis.toLowerCase();if(!g[k]){g[k]={nm:r.jenis,L:[]};ord.push(k)}g[k].L.push(r)});return ord.map(k=>g[k])}
+/* tidak laku dalam rentang itu dan stok di app 0: mungkin habis tanpa tercatat */
+function rlSepi(hari){
+  const ada=new Set(),awal=addDays(todayStr(),-(hari-1));anaEvents().forEach(e=>{if(e.pid&&e.d>=awal)ada.add(e.pid)});
+  const otw=rkOtwMap(),cat=rkCatMap();
+  return DB.prod.filter(p=>!p.noRestock&&!ada.has(p.id)&&stokTotal(p)<=0&&!otw[p.id]&&!cat[p.id]&&!['aluminium','bekas'].includes(prodDept(p)))
+    .map(p=>({k:p.id,p,nama:p.nama||'',merk:(p.kategori||'').trim(),jenis:rlJenis(p),q:0,laku:0,last:'',warna:[]}))
+    .sort((a,b)=>rlUrutJ(a.jenis,b.jenis)||a.merk.localeCompare(b.merk,'id')||a.nama.localeCompare(b.nama,'id',{numeric:true}));
+}
+
+/* ---------- Kartu di halaman Restock ---------- */
+function rlRentangTxt(h){return fmtTglS(addDays(todayStr(),-(h-1)))+' sampai hari ini'}
+function rlHtml(){
+  const h=rlHari(),L=rlData(h),n={belum:0,pesan:0,ada:0};L.forEach(r=>n[r.st]++);
+  const T=L.filter(r=>r.st===rlSeg),G=rlGrup(T),satu=G.length<=1;
+  window._rlN=L.length;
+  return `<div class="card rl" id="rkLaku">
+    <div class="rl-h"><div><h2>Barang laku</h2><div class="sub">${L.length?L.length+' barang laku dan belum diganti':'Belum ada barang laku yang perlu diganti'}, ${rlRentangTxt(h)}</div></div>
+      <button type="button" class="btn dark" onclick="rlCetakModal('cek')">${ic('print')} Cetak</button></div>
+    <div class="rl-hr" role="group" aria-label="Rentang hari">${RL_HARI.map(([d,l])=>`<button type="button" class="chip ${d===h?'on':''}" aria-pressed="${d===h}" onclick="rlSetHari(${d})">${l}</button>`).join('')}
+      <label class="rl-bebas${RL_HARI.some(x=>x[0]===h)?'':' on'}"><input id="rl_hari" inputmode="numeric" maxlength="3" value="${RL_HARI.some(x=>x[0]===h)?'':h}" placeholder="isi" aria-label="Jumlah hari, isi sendiri" onchange="rlSetHari(this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span>hari</span></label></div>
+    ${L.length?`<div class="seg rl-seg">${[['belum','Belum dicek'],['pesan','Dipesan'],['ada','Masih ada']].map(([k,l])=>`<button type="button" class="${rlSeg===k?'on':''}" aria-pressed="${rlSeg===k}" onclick="rlSeg='${k}';render()">${l} <span class="n">${n[k]}</span></button>`).join('')}</div>
+    ${T.length?G.map(g=>{const id=g.nm.toLowerCase(),buka=satu||!!rlBuka[id];
+      return `<div class="rl-j${buka?' buka':''}"><button type="button" class="rl-jh" aria-expanded="${buka}" onclick="rlBuka[${jsa(id)}]=!rlBuka[${jsa(id)}];render()"><b>${esc(g.nm)}</b><span class="meta">${g.L.length} barang, ${g.L.reduce((s,r)=>s+(r.cat?+r.cat.qty||0:r.q),0)} pcs</span>${ic(buka?'chevU':'chevD',16)}</button>
+      ${buka?g.L.map(rlBaris).join('')+(rlSeg==='belum'&&g.L.length>1?`<div class="btnrow"><button type="button" class="btn ghost sm" onclick="rlPesanJenis(${jsa(id)})">Pesan semua ${esc(g.nm)} (${g.L.length})</button></div>`:''):''}</div>`}).join('')
+      :`<div class="empty">${rlSeg==='belum'?'Semua sudah dicek. Lanjut ke catatan belanja di bawah.':rlSeg==='pesan'?'Belum ada yang dipilih untuk dipesan.':'Belum ada yang ditandai masih ada.'}</div>`}`
+    :`<div class="empty">Tidak ada barang laku di rentang ini. Coba rentang yang lebih panjang.</div>`}
+  </div>`;
+}
+function rlBaris(r){
+  const k=jsa(r.k),q=_rlQ[r.k]||r.q,id='rlq_'+String(r.k).replace(/[^\w]/g,'_');
+  const info=['laku '+r.laku+' pcs','terakhir '+fmtTglS(r.last),r.laku>r.q&&!r.cat?'sudah diganti '+(r.laku-r.q):'',r.otw?'sedang dipesan '+r.otw:''].filter(Boolean).join(', ');
+  return `<div class="rl-b"><div class="rl-n">${r.p?`<button type="button" class="linkbtn" onclick="prodHistModal(${k})">${brgHtml(r.p)}</button>`:`<b>${esc(r.nama)}</b>`}</div>
+    <div class="meta">${info}</div>${r.warna.length?`<div class="meta">warna: ${r.warna.map(([w,n])=>esc(w)+' '+n).join(', ')}</div>`:''}
+    <div class="rl-a">${r.st==='belum'?`<div class="sp-qc"><button type="button" onclick="rlStep(${k},-1,'${id}')" aria-label="Kurangi">−</button><input inputmode="numeric" id="${id}" value="${q}" oninput="rlQ(${k},this.value)" aria-label="Jumlah pesan ${esc(r.nama)}"><button type="button" onclick="rlStep(${k},1,'${id}')" aria-label="Tambah">+</button></div>
+      <button type="button" class="btn dark sm" onclick="rlPesan(${k})">Pesan</button><button type="button" class="btn ghost sm" onclick="rlAda(${k})">Masih ada</button>`
+      :r.st==='pesan'?`<b class="rl-ok">${ic('check',15)} Pesan ${+r.cat.qty||0} pcs</b><button type="button" class="btn ghost sm" onclick="rlBatal(${k})">Batal pesan</button>`
+      :`<span class="meta">Muncul lagi kalau laku lagi.</span><button type="button" class="btn ghost sm" onclick="rlAda(${k},1)">Kembalikan</button>`}</div></div>`;
+}
+function rlQ(k,v){const n=parseInt(String(v).replace(/\D/g,''))||0;if(n>0)_rlQ[k]=n;else delete _rlQ[k]}
+function rlStep(k,d,id){const i=document.getElementById(id);if(!i)return;const n=Math.max(1,(parseInt(i.value)||0)+d);i.value=n;_rlQ[k]=n}
+function rlCari(k){return rlData(rlHari()).find(r=>r.k===k)||null}
+/* ketukan ganda tidak boleh mengenai baris berikutnya yang naik ke tempat yang sama */
+function rlCepat(){const t=Date.now();if(t-_rlTap<350)return true;_rlTap=t;return false}
+function rlTulis(rows){
+  const a=rkDb(),baru=[];
+  rows.forEach(r=>{if(r.cat)return;const q=_rlQ[r.k]||r.q;let x;
+    if(r.p)x=rkCatLine(r.p,q,['laku']);
+    else x={t:'po',id:uid(),nama:r.nama,merk:'',jenis:'',dept:r.dept||'',qty:Math.max(1,q),status:'catatan',tglCatat:todayStr(),why:['laku'],ket:''};
+    if(r.warna.length&&!x.ket)x.ket='warna laku: '+r.warna.map(([w,n])=>w+' '+n).join(', ');
+    a.push(x);baru.push(x);delete _rlQ[r.k]});
+  if(!baru.length||!rkSave(a))return [];
+  return baru;
+}
+function rlPesan(k){if(rlCepat())return;const r=rlCari(k);if(!r)return render();const b=rlTulis([r]);render();if(b.length)toast(r.nama+': pesan '+b[0].qty+' pcs')}
+function rlPesanJenis(j){if(rlCepat())return;const b=rlTulis(rlData(rlHari()).filter(r=>r.st==='belum'&&r.jenis.toLowerCase()===j));render();if(b.length)toast(b.length+' barang masuk catatan belanja')}
+function rlAda(k,balik){if(rlCepat())return;const r=rlCari(k);if(!r)return render();rlAdaSet(k,balik?'':r.last);render();toast(balik?r.nama+' dikembalikan':r.nama+': masih ada')}
+function rlBatal(k){if(rlCepat())return;const r=rlCari(k);if(!r||!r.cat)return render();rkSave(rkDb().filter(x=>x.id!==r.cat.id));render();toast(r.nama+' dikeluarkan dari catatan')}
+
+/* ---------- Cetak ---------- */
+const RL_CETAK={cek:['Lembar cek','Semua barang laku. Kolom Sisa dan Pesan kosong, diisi tangan sambil keliling.'],
+  pesan:['Daftar pesanan','Barang di catatan belanja. Dicentang saat barangnya datang.'],
+  otw:['Daftar yang sedang dipesan','Pesanan yang belum datang, untuk dicek saat barang tiba.'],
+  sepi:['Barang yang tidak tercatat laku','Stok di app 0 dan tidak ada penjualan di rentang ini. Cukup dicek sekali.']};
+function rlSumber(j){
+  if(j==='cek')return rlData(rlHari());
+  if(j==='sepi')return rlSepi(rlHari());
+  const pm=lapProdMap(),st=j==='otw'?'dipesan':'catatan';
+  return rkDbR().filter(x=>x.status===st).map(x=>{const p=x.pid?pm[x.pid]:null;
+    return {k:x.id,p,nama:p?p.nama:(x.nama||'-'),merk:p?(p.kategori||'').trim():String(x.merk||''),jenis:p?rlJenis(p):x.jenis?rlJenis(null,x.jenis):'Di luar database',q:+x.qty||0,ket:String(x.ket||''),tgl:x.tgl||''}})
+    .sort((a,b)=>rlUrutJ(a.jenis,b.jenis)||a.merk.localeCompare(b.merk,'id')||a.nama.localeCompare(b.nama,'id',{numeric:true}));
+}
+function rlCetakModal(j){
+  const S=window._rlC={j:j||'cek',off:{},hal:false};rlCetakGambar();
+}
+function rlCetakGambar(){
+  const S=window._rlC,N={};Object.keys(RL_CETAK).forEach(k=>N[k]=rlSumber(k).length);
+  if(!N[S.j]&&S.j!=='cek')S.j='cek';
+  const G=rlGrup(rlSumber(S.j)),n=G.filter(g=>!S.off[g.nm.toLowerCase()]).reduce((s,g)=>s+g.L.length,0);
+  openModal(`<h2>Cetak restock</h2>
+  <div class="rl-ck" role="radiogroup" aria-label="Yang dicetak">${Object.keys(RL_CETAK).filter(k=>N[k]||k==='cek').map(k=>`<button type="button" role="radio" aria-checked="${S.j===k}" class="${S.j===k?'on':''}" onclick="_rlC.j='${k}';_rlC.off={};rlCetakGambar()"><b>${RL_CETAK[k][0]} (${N[k]})</b><span class="meta">${RL_CETAK[k][1]}</span></button>`).join('')}</div>
+  ${S.j==='cek'||S.j==='sepi'?`<div class="hint">Rentang ${rlHari()} hari, ${rlRentangTxt(rlHari())}. Ubah di halaman Restock.</div>`:''}
+  ${G.length?`<div class="mh">Jenis barang yang dicetak</div>
+  <div class="rl-hr">${G.length>1?`<button type="button" class="chip" onclick="rlCetakSemua()">${n?'Kosongkan':'Pilih semua'}</button>`:''}${G.map(g=>{const id=g.nm.toLowerCase(),on=!S.off[id];return `<button type="button" class="chip ${on?'on':''}" aria-pressed="${on}" onclick="_rlC.off[${jsa(id)}]=${on};rlCetakGambar()">${esc(g.nm)} <span class="n">${g.L.length}</span></button>`}).join('')}</div>
+  <label class="rl-hal"><input type="checkbox" ${S.hal?'checked':''} onchange="_rlC.hal=this.checked"> Tiap jenis di kertas sendiri</label>`:'<div class="empty">Tidak ada yang bisa dicetak.</div>'}
+  <div class="btnrow"><button class="btn orange" ${n?'':'disabled'} onclick="rlCetakGo()">${ic('print')} Cetak ${n} barang</button><button class="btn ghost" ${n?'':'disabled'} onclick="rlCetakGo(1)">Unduh file cetak</button><button class="btn ghost" onclick="closeModal()">Tutup</button></div>`,'wide');
+}
+function rlCetakSemua(){const S=window._rlC,G=rlGrup(rlSumber(S.j)),ada=G.some(g=>!S.off[g.nm.toLowerCase()]);S.off={};if(ada)G.forEach(g=>S.off[g.nm.toLowerCase()]=true);rlCetakGambar()}
+function rlSheet(j,G,hal){
+  const h=rlHari(),cek=j==='cek'||j==='sepi',semua=G.reduce((s,g)=>s+g.L.length,0),pcs=G.reduce((s,g)=>s+g.L.reduce((a,r)=>a+r.q,0),0);
+  const judul={cek:'Cek Barang Laku',sepi:'Cek Barang Tanpa Penjualan',pesan:'Daftar Pesanan',otw:'Barang Sedang Dipesan'}[j];
+  const sub=cek?(j==='cek'?'Laku '+h+' hari terakhir, '+rlRentangTxt(h)+'.':'Stok di app 0, tidak ada penjualan '+h+' hari terakhir.')+' Tulis Sisa dan Pesan.':'Saat barang datang: centang kalau lengkap. Kalau kurang atau rusak, tulis jumlahnya.';
+  const kol=j==='cek'?['No','Barang','Merk','Laku','Terakhir','Sisa','Pesan']:j==='sepi'?['No','Barang','Merk','Sisa','Pesan']:['No','Barang','Merk','Pesan','Lengkap','Datang berapa','Catatan'];
+  const teng=new Set(['No','Laku','Terakhir','Sisa','Pesan','Lengkap','Datang berapa']),leb={No:'6%',Merk:'17%',Laku:'8%',Terakhir:'14%',Sisa:'12%',Pesan:j==='pesan'||j==='otw'?'9%':'12%',Lengkap:'10%','Datang berapa':'13%',Catatan:'20%'};
+  const th=`<thead><tr>${kol.map(k=>`<th${teng.has(k)?' class="c"':''}${leb[k]?` style="width:${leb[k]}"`:''}>${k}</th>`).join('')}</tr></thead>`;
+  let no=0;
+  const isi=g=>`<tr class="grp"><td colspan="${kol.length}" style="font-size:13px">${esc(g.nm)}<span>${g.L.length} barang${j==='sepi'?'':', '+g.L.reduce((a,r)=>a+r.q,0)+' pcs'}</span></td></tr>`+g.L.map(r=>{no++;
+    const sel={No:no,Barang:`<b style="font-size:12.5px">${esc(r.nama)}</b>${r.warna&&r.warna.length?`<div class="sm">warna laku: ${r.warna.map(([w,n])=>esc(w)+' '+n).join(', ')}</div>`:''}`,Merk:esc(r.merk||'-'),Laku:`<b>${r.q}</b>`,Terakhir:r.last?ambTglPendek(r.last):'',Sisa:'',Lengkap:'<span class="box"></span>','Datang berapa':'',Catatan:esc(r.ket||''),Pesan:cek?'':`<b style="font-size:12.5px">${r.q}</b>`};
+    return `<tr>${kol.map(k=>`<td${teng.has(k)?' class="c"':''} style="height:20px;vertical-align:middle">${sel[k]}</td>`).join('')}</tr>`}).join('');
+  const kep=prHead(judul,sub)+`<div class="pr-sum"><span>Barang <b>${semua}</b></span>${j==='sepi'?'':`<span>Total <b>${pcs} pcs</b></span>`}</div>`;
+  const kaki=cek?'':`<div class="sign"><div><div class="sl">Diterima oleh</div></div><div><div class="sl">Tanggal datang</div></div></div>`;
+  if(hal)return G.map((g,i)=>{no=0;return `<div${i?' class="pr-pb"':''}>${prHead(judul+': '+g.nm,sub)}<table>${th}<tbody>${isi(g)}</tbody></table>${kaki}</div>`}).join('');
+  return kep+`<table>${th}<tbody>${G.map(isi).join('')}</tbody></table>${kaki}`;
+}
+function rlCetakGo(unduh){
+  const S=window._rlC,G=rlGrup(rlSumber(S.j)).filter(g=>!S.off[g.nm.toLowerCase()]);if(!G.length)return toast('Pilih jenis barang dulu');
+  const html=rlSheet(S.j,G,S.hal&&G.length>1),nm=RL_CETAK[S.j][0]+' '+todayStr();
+  if(unduh)downloadPrintHtml(html,nm,nm.replace(/\s+/g,'-').toLowerCase()+'.html');else printDoc(html,nm);
+}
 </script>
 </body>
 </html>
