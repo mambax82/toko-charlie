@@ -3440,6 +3440,12 @@ html.staf .dk-i{display:none}
   .rk-cr:has(.rw.on) .rk-q{width:340px}.rk-cr .rw-s{max-width:220px}}
 @media(max-width:700px){.rk-q:has(.rw.on),.rk-q:has(.rw-s){flex-direction:column}.rk-q:has(.rw.on) .meta,.rk-q:has(.rw-s)>.meta{text-align:right}}
 .rl-j>.btnrow{margin-bottom:12px}
+
+/* ===== v137: urutan catatan belanja ===== */
+.rk-urut{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rk-cr .rk-q:has(.rw-s)>.meta,.rk-cr .rk-q:has(.rw.on)>.meta{text-align:right}
+@media(max-width:560px){.rk-urut .selpill{flex:1 1 160px;min-width:0;flex-direction:column;align-items:stretch;gap:4px;border:0;padding:0;background:none;box-shadow:none;font-size:.84rem;font-weight:700}
+  .rk-urut .selpill select{max-width:none;width:100%;border:1px solid var(--line-strong);border-radius:var(--r-md);background-color:#fff}}
 </style>
 </head>
 <body>
@@ -3452,7 +3458,7 @@ html.staf .dk-i{display:none}
   <button class="tb-btn" id="tbCari" onclick="cariModal('')" aria-label="Cari barang, pelanggan, nota" title="Cari cepat (/)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tbt">Cari<span class="tbt-p"> barang, pelanggan, nota</span></span></button>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
-<footer class="app-foot">Toko Charlie POS · versi 136</footer>
+<footer class="app-foot">Toko Charlie POS · versi 137</footer>
 <nav class="bnav" id="bnav" aria-label="Menu bawah"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="modal-bk" id="modalBk"><div class="modal" id="modalBox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -4489,7 +4495,9 @@ const PRINT_CSS=`
 .pr tr{page-break-inside:avoid;break-inside:avoid}
 .pr thead{display:table-header-group}
 .pr .pr-pb{break-before:page;page-break-before:always}
-@page{size:A4 portrait;margin:12mm 10mm}`;
+@page{size:A4 portrait;margin:12mm 10mm}
+/* tanpa tepi halaman, browser tidak punya tempat menulis alamat situs di kertas. Tepinya diganti jarak dalam yang diulang tiap halaman. */
+@supports (box-decoration-break:clone){@page{margin:0}@media print{.pr{padding:12mm 10mm;box-decoration-break:clone}}}`;
 (function(){const s=document.createElement('style');s.textContent=PRINT_CSS;document.head.appendChild(s)})();
 function printCleanup(){document.body.classList.remove('printing');const r=document.getElementById('printRoot');if(r)r.innerHTML='';
   if(window._prTitle){document.title=window._prTitle;window._prTitle=null}}
@@ -14878,26 +14886,32 @@ function rkCatGrpUpd(){
 }
 function rkCatTot(L){const pm=lapProdMap();let pcs=0,rp=0,noH=0;L.forEach(x=>{const q=+x.qty||0,e=rkEstOf(x.pid?pm[x.pid]:null);pcs+=q;if(e)rp+=e*q;else noH++});return {n:L.length,pcs,rp,noH}}
 function rkCatSumTxt(L){const t=rkCatTot(L);return t.n?t.n+' barang · '+t.pcs+' pcs'+(t.rp?' · ±'+fmtRpS(t.rp):''):'Belum ada barang'}
+/* urutan catatan belanja: kelompok + urutan di dalamnya, terpisah dari saran, diingat per perangkat (tc_rk_caturut) */
+const RK_CG=[['jenis','Jenis'],['merk','Merk'],['sup','Suplier'],['none','Tanpa kelompok']],RK_CU=[['nama','Nama A ke Z'],['jumlah','Jumlah terbanyak'],['laku','Paling laku'],['baru','Baru ditambah']];
+let rkCG='merk',rkCU='nama';
+try{const v=JSON.parse(localStorage.getItem('tc_rk_caturut')||'{}')||{};if(RK_CG.some(o=>o[0]===v.g))rkCG=v.g;if(RK_CU.some(o=>o[0]===v.u))rkCU=v.u}catch(e){}
+function rkCatUrut(k,v){if(k==='g')rkCG=v;else rkCU=v;try{localStorage.setItem('tc_rk_caturut',JSON.stringify({g:rkCG,u:rkCU}))}catch(e){}render();const e=document.getElementById('rkcu_'+k);if(e)e.focus({preventScroll:true})}
+function rkCatCmp(a,b){return (rkCU==='jumlah'?b.q-a.q:rkCU==='laku'?b.sold-a.sold:rkCU==='baru'?b.no-a.no:0)||cmpNama(a,b)}
 function rkCatKey(x,pm){
-  if(rkGrp==='none')return '';
+  if(rkCG==='none')return '';
   const p=x.pid?pm[x.pid]:null;
   if(!p)return 'Di luar daftar barang';
-  if(rkGrp==='jenis')return (p.jenis||'').trim()||'Tanpa jenis';
-  if(rkGrp==='sup'){const s=x.supId&&supById(x.supId)?x.supId:(p.supId&&supById(p.supId)?p.supId:'');return s?supLabel(s):'Belum ada suplier'}
-  if(rkGrp==='dept')return DEPT_LABEL[prodDept(p)]||'Lainnya';
+  if(rkCG==='jenis')return jenisRapi(p.jenis)||'Tanpa jenis';
+  if(rkCG==='sup'){const s=x.supId&&supById(x.supId)?x.supId:(p.supId&&supById(p.supId)?p.supId:'');return s?supLabel(s):'Belum ada suplier'}
+  if(rkCG==='dept')return DEPT_LABEL[prodDept(p)]||'Lainnya';
   return (p.kategori||'').trim()||'Tanpa merk';
 }
 /* baris catatan + info barang, dikelompokkan seperti di layar */
 function rkCatRows(){
   const pm=lapProdMap(),v=anaVel();
-  return rkCat().map(x=>{const p=x.pid?pm[x.pid]:null;
-    return {x,p,id:x.id,nama:p?p.nama:(x.nama||'-'),merk:p?(p.kategori||'').trim():String(x.merk||'').trim(),jenis:p?(p.jenis||'').trim():'',
+  return rkCat().map((x,no)=>{const p=x.pid?pm[x.pid]:null;
+    return {x,p,no,id:x.id,nama:p?p.nama:(x.nama||'-'),merk:p?(p.kategori||'').trim():String(x.merk||'').trim(),jenis:p?(p.jenis||'').trim():'',
       q:Math.max(1,+x.qty||1),st:p?stokTotal(p):null,sold:p?(v.m[p.id]||0):0,days:v.days,est:rkEstOf(p),ket:rwKet(x),key:rkCatKey(x,pm)}});
 }
 function rkCatGroups(rows){
   const g={},ord=[];rows.forEach(r=>{if(!g[r.key]){g[r.key]=[];ord.push(r.key)}g[r.key].push(r)});
-  const keys=rkGrp==='none'?ord:ord.slice().sort(rkKeySort);
-  keys.forEach(k=>g[k].sort(cmpNama));
+  const keys=rkCG==='none'?ord:ord.slice().sort(rkKeySort);
+  keys.forEach(k=>g[k].sort(rkCatCmp));
   return {g,keys};
 }
 
@@ -14946,7 +14960,9 @@ function rkCatHtml(N){
   if(!rows.length)return `<div class="card rk-cat" id="rkCat">${head}
     <div class="empty rk-catempty">Catatan masih kosong.<br>Masukkan barang yang mau dibeli lewat <b>Tambah barang</b>${N.length?', atau pilih dari saran app':''}.<br>Setelah dikonfirmasi dan dipesan, tap <b>Sudah dipesan</b>.${N.length?`<div style="margin-top:12px"><button type="button" class="btn ghost sm" onclick="rkSaranBukaKe()">Lihat saran app (${N.length})</button></div>`:''}</div></div>`;
   const {g,keys}=rkCatGroups(rows);
+  const pil=(k,lb,O,cur)=>`<label class="selpill">${lb}<select id="rkcu_${k}" onchange="rkCatUrut('${k}',this.value)">${O.map(([v,l])=>`<option value="${v}" ${v===cur?'selected':''}>${l}</option>`).join('')}</select></label>`;
   return `<div class="card rk-cat" id="rkCat">${head}
+    ${rows.length>1?`<div class="rk-urut">${pil('g','Kelompok',RK_CG,rkCG)}${pil('u','Urut',RK_CU,rkCU)}</div>`:''}
     <div class="rk-list">${keys.map((k,gi)=>`${k?`<div class="rk-gh"><b>${esc(k)}</b><span class="meta" data-gi="${gi}">${g[k].length} barang · ${g[k].reduce((s,r)=>s+r.q,0)} pcs</span></div>`:''}${g[k].map(r=>rkCatRowHtml(r,by[r.x.pid],otwM,gi)).join('')}`).join('')}</div>
     <div class="hint" style="margin-top:8px">Tap nama barang untuk keterangan, pesan satu barang saja, atau hapus dari catatan.</div></div>`;
 }
@@ -15538,7 +15554,7 @@ function rkCatTeks(lengkap){
   const L=['*Catatan belanja Toko Charlie*',fmtTglL(todayStr())];let no=0,pcs=0,rp=0,noH=0;
   keys.forEach(k=>{L.push('');if(k)L.push('*'+waBersih(k)+'*');
     g[k].forEach(r=>{no++;pcs+=r.q;if(r.est)rp+=r.est*r.q;else noH++;
-      const nm=waBersih(r.nama)+(rkGrp!=='jenis'&&r.jenis?' ('+waBersih(r.jenis)+')':'')+(rkGrp!=='merk'&&r.merk?' · '+waBersih(r.merk):'');
+      const nm=waBersih(r.nama)+(rkCG!=='jenis'&&r.jenis?' ('+waBersih(r.jenis)+')':'')+(rkCG!=='merk'&&r.merk?' · '+waBersih(r.merk):'');
       L.push(no+'. '+nm+': '+r.q+' pcs');
       if(lengkap)L.push('   '+(r.p?'stok '+r.st+(r.sold?', laku '+r.sold+'/'+r.days+' hari':', belum laku '+r.days+' hari'):'belum ada di daftar barang'));
       if(r.ket)L.push('   '+waBersih(r.ket));
@@ -21072,8 +21088,12 @@ function foldPasang(){
 (function(){const _r=render;render=function(){const x=_r.apply(this,arguments);try{foldPasang()}catch(e){console.warn('fold',e)}return x};try{foldPasang()}catch(e){}})();
 
 /* ===================== v107: CATATAN VERSI ===================== */
-const APP_VERSI='136';
+const APP_VERSI='137';
 const CATATAN_VERSI=[
+ {v:'137',tgl:'29 Des 2026',baru:[
+   'Catatan belanja bisa dikelompokkan per jenis, merk, atau suplier, dan diurutkan menurut nama, jumlah, paling laku, atau yang baru ditambah. Teks WhatsApp ikut urutan ini.',
+   'Alamat situs tidak lagi tercetak di tepi kertas.'],
+  uji:['Restock, Catatan belanja: ganti Kelompok ke Jenis, lalu Urut ke Jumlah terbanyak.']},
  {v:'136',tgl:'29 Des 2026',baru:[
    'Cetak restock: ada pilihan baru Periksa sebelum pesan. Kode barang besar, warna ditandai kuning, ada kotak Setuju.',
    'Daftar cek barang datang: kotak Lengkap pindah ke paling kanan.',
