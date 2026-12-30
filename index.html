@@ -3458,7 +3458,7 @@ html.staf .dk-i{display:none}
   <button class="tb-btn" id="tbCari" onclick="cariModal('')" aria-label="Cari barang, pelanggan, nota" title="Cari cepat (/)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tbt">Cari<span class="tbt-p"> barang, pelanggan, nota</span></span></button>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
-<footer class="app-foot">Toko Charlie POS · versi 137</footer>
+<footer class="app-foot">Toko Charlie POS · versi 138</footer>
 <nav class="bnav" id="bnav" aria-label="Menu bawah"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="modal-bk" id="modalBk"><div class="modal" id="modalBox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -4484,6 +4484,8 @@ const PRINT_CSS=`
 .pr .box{display:inline-block;width:12px;height:12px;border:1.5px solid #222;border-radius:2px}
 .pr .hl{display:inline-block;background:#FFE94D;border:1px solid #8A7500;border-radius:3px;padding:1px 6px;margin:1px 2px 1px 0;font-size:13px;font-weight:700;color:#111;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pr td b.kd{font-size:15px;font-weight:800}
+.pr .pd td{padding:1px 5px}.pr .pd th{padding:3px 5px}.pr .pd td b.kd{font-size:13px}.pr .pd .hl{font-size:12px;padding:0 5px;margin:0 2px 0 0}
+.pr .pd tr.grp td{padding:2px 5px}.pr .pd tr.grp{break-after:avoid;page-break-after:avoid}.pr .pd+.sign{margin-top:8px;break-inside:avoid}.pr .pd+.sign .sl{margin-top:28px}
 .pr .ln{display:inline-block;min-width:42px;border-bottom:1px solid #888;height:12px}
 .pr .muted{color:#666}
 .pr .sm{font-size:9.5px;color:#555}
@@ -21088,8 +21090,12 @@ function foldPasang(){
 (function(){const _r=render;render=function(){const x=_r.apply(this,arguments);try{foldPasang()}catch(e){console.warn('fold',e)}return x};try{foldPasang()}catch(e){}})();
 
 /* ===================== v107: CATATAN VERSI ===================== */
-const APP_VERSI='137';
+const APP_VERSI='138';
 const CATATAN_VERSI=[
+ {v:'138',tgl:'30 Des 2026',baru:[
+   'Lembar cetak restock lebih padat: merk sebaris dengan kode, jarak antar baris lebih kecil, kertasnya lebih sedikit.',
+   'Catatan warna lama tidak ikut tercetak kalau warnanya sudah diisi ulang.'],
+  uji:['Restock, Catatan belanja: cetak Periksa sebelum pesan.']},
  {v:'137',tgl:'29 Des 2026',baru:[
    'Catatan belanja bisa dikelompokkan per jenis, merk, atau suplier, dan diurutkan menurut nama, jumlah, paling laku, atau yang baru ditambah. Teks WhatsApp ikut urutan ini.',
    'Alamat situs tidak lagi tercetak di tepi kertas.'],
@@ -23909,7 +23915,7 @@ function rlSumber(j){
   const pm=lapProdMap(),st=j==='otw'?'dipesan':'catatan',lk={};
   if(j==='periksa')rlData(rlHari()).forEach(r=>{lk[r.cat?r.cat.id:'']=r});
   return rkDbR().filter(x=>x.status===st).map(x=>{const p=x.pid?pm[x.pid]:null;
-    return {k:x.id,p,nama:p?p.nama:(x.nama||'-'),merk:p?(p.kategori||'').trim():String(x.merk||''),jenis:p?rlJenis(p):x.jenis?rlJenis(null,x.jenis):'Di luar database',q:+x.qty||0,wr:rwBagi(x),ket:!rwAda(x)&&rwBagi(x)?'':String(x.ket||'').replace(/^warna laku: [^·]*(· )?/,''),tgl:x.tgl||'',
+    return {k:x.id,p,nama:p?p.nama:(x.nama||'-'),merk:p?(p.kategori||'').trim():String(x.merk||''),jenis:p?rlJenis(p):x.jenis?rlJenis(null,x.jenis):'Di luar database',q:+x.qty||0,wr:rwBagi(x),ket:(rwAda(x)?rwUsang(x):rwBagi(x))?'':String(x.ket||'').replace(/^warna laku: [^·]*(· )?/,''),tgl:x.tgl||'',
       laku:(lk[x.id]||{}).laku||0,warna:(lk[x.id]||{}).warna||[]}})
     .sort((a,b)=>rlUrutJ(a.jenis,b.jenis)||a.merk.localeCompare(b.merk,'id')||a.nama.localeCompare(b.nama,'id',{numeric:true}));
 }
@@ -23934,22 +23940,22 @@ function rlSheet(j,G,hal){
   const judul={cek:'Cek Barang Laku',sepi:'Cek Barang Tanpa Penjualan',periksa:'Periksa Sebelum Pesan',pesan:'Cek Barang Datang',otw:'Cek Barang Datang'}[j];
   const sub=per?'Belum dipesan. Centang Setuju kalau benar. Kalau diubah, tulis jumlah atau warna yang benar di kolom Ubah.':cek?(j==='cek'?'Laku '+h+' hari terakhir, '+rlRentangTxt(h)+'.':'Stok di app 0, tidak ada penjualan '+h+' hari terakhir.')+' Tulis Sisa, Pesan, dan Warna.':'Saat barang datang: centang kalau lengkap. Kalau kurang atau rusak, tulis jumlahnya.';
   const lkh='Laku '+h+' hari',kol=per?['No','Barang','Jumlah','Warna',lkh,'Ubah','Setuju']:j==='cek'?['No','Barang','Merk','Laku','Terakhir','Sisa','Pesan','Warna']:j==='sepi'?['No','Barang','Merk','Sisa','Pesan','Warna']:['No','Barang','Merk','Pesan','Datang berapa','Catatan','Lengkap'];
-  const teng=new Set(['No','Jumlah',lkh,'Setuju','Laku','Terakhir','Sisa','Pesan','Lengkap','Datang berapa']),leb=per?{No:'5%',Jumlah:'9%',Warna:'29%',[lkh]:'8%',Ubah:'18%',Setuju:'8%'}:{No:'5%',Merk:cek?'14%':'17%',Laku:'7%',Terakhir:'10%',Sisa:'8%',Pesan:'9%',Warna:'22%',Lengkap:'10%','Datang berapa':'13%',Catatan:'20%'};
+  const teng=new Set(['No','Jumlah',lkh,'Setuju','Laku','Terakhir','Sisa','Pesan','Lengkap','Datang berapa']),leb=per?{No:'5%',Jumlah:'9%',Warna:'25%',[lkh]:'8%',Ubah:'18%',Setuju:'8%'}:{No:'5%',Merk:cek?'14%':'17%',Laku:'7%',Terakhir:'10%',Sisa:'8%',Pesan:'9%',Warna:'22%',Lengkap:'10%','Datang berapa':'13%',Catatan:'20%'};
   const th=`<thead><tr>${kol.map(k=>`<th${teng.has(k)?' class="c"':''}${leb[k]?` style="width:${leb[k]}"`:''}>${k}</th>`).join('')}</tr></thead>`;
   let no=0;
   const tanda=(w,n)=>`<span class="hl">${esc(w)}${n?` <b>${n}</b>`:''}</span>`;
-  const barisPeriksa=r=>{no++;const sel={No:no,Barang:`<b class="kd">${esc(r.nama)}</b>${r.merk?`<div class="sm">${esc(r.merk)}</div>`:''}${r.ket?`<div class="sm">${esc(r.ket)}</div>`:''}`,Jumlah:`<b class="kd">${r.q}</b>`,
+  const barisPeriksa=r=>{no++;const sel={No:no,Barang:`<b class="kd">${esc(r.nama)}</b>${r.merk?` <span class="sm">${esc(r.merk)}</span>`:''}${r.ket?`<div class="sm">${esc(r.ket)}</div>`:''}`,Jumlah:`<b class="kd">${r.q}</b>`,
       Warna:r.wr?r.wr.map(v=>tanda(v.w,v.n)).join(' '):r.warna.length?`<span class="sm">belum dipilih. Yang laku: ${r.warna.map(([w,n])=>esc(w)+' '+n).join(', ')}</span>`:'',[lkh]:r.laku||'-',Ubah:'',Setuju:'<span class="box"></span>'};
-    return `<tr>${kol.map(k=>`<td${teng.has(k)?' class="c"':''} style="height:26px;vertical-align:middle">${sel[k]}</td>`).join('')}</tr>`};
-  const isi=g=>`<tr class="grp"><td colspan="${kol.length}" style="font-size:13px">${esc(g.nm)}<span>${g.L.length} barang${j==='sepi'?'':', '+g.L.reduce((a,r)=>a+r.q,0)+' pcs'}</span></td></tr>`+g.L.map(r=>{if(per)return barisPeriksa(r);no++;
+    return `<tr>${kol.map(k=>`<td${teng.has(k)?' class="c"':''} style="height:18px;vertical-align:middle">${sel[k]}</td>`).join('')}</tr>`};
+  const isi=g=>`<tr class="grp"><td colspan="${kol.length}" style="font-size:12px">${esc(g.nm)}<span>${g.L.length} barang${j==='sepi'?'':', '+g.L.reduce((a,r)=>a+r.q,0)+' pcs'}</span></td></tr>`+g.L.map(r=>{if(per)return barisPeriksa(r);no++;
     const sel={No:no,Barang:`<b style="font-size:12.5px">${esc(r.nama)}</b>${r.warna&&r.warna.length?`<div class="sm">warna laku: ${r.warna.map(([w,n])=>esc(w)+' '+n).join(', ')}</div>`:''}`,Merk:esc(r.merk||'-'),Laku:`<b>${r.q}</b>`,Terakhir:r.last?ambTglPendek(r.last):'',Sisa:'',Lengkap:'<span class="box"></span>','Datang berapa':'',Catatan:esc(r.ket||''),Pesan:cek?'':`<b style="font-size:12.5px">${r.q}</b>`,Warna:''};
     if(r.wr)sel.Lengkap='';
-    const wrn=r.wr?r.wr.map((v,i)=>`<tr class="w" style="${i<r.wr.length-1?'break-after:avoid':''}">${kol.map(k=>`<td${teng.has(k)?' class="c"':''} style="height:20px;vertical-align:middle${k==='Barang'?';padding-left:18px':''}">${({Barang:tanda(v.w),Pesan:v.n,Lengkap:'<span class="box"></span>'})[k]||''}</td>`).join('')}</tr>`).join(''):'';
-    return `<tr${r.wr?' style="break-after:avoid"':''}>${kol.map(k=>`<td${teng.has(k)?' class="c"':''} style="height:20px;vertical-align:middle">${sel[k]}</td>`).join('')}</tr>`+wrn}).join('');
+    const wrn=r.wr?r.wr.map((v,i)=>`<tr class="w" style="${i<r.wr.length-1?'break-after:avoid':''}">${kol.map(k=>`<td${teng.has(k)?' class="c"':''} style="height:18px;vertical-align:middle${k==='Barang'?';padding-left:18px':''}">${({Barang:tanda(v.w),Pesan:v.n,Lengkap:'<span class="box"></span>'})[k]||''}</td>`).join('')}</tr>`).join(''):'';
+    return `<tr${r.wr?' style="break-after:avoid"':''}>${kol.map(k=>`<td${teng.has(k)?' class="c"':''} style="height:18px;vertical-align:middle">${sel[k]}</td>`).join('')}</tr>`+wrn}).join('');
   const kep=prHead(judul,sub)+`<div class="pr-sum"><span>Barang <b>${semua}</b></span>${j==='sepi'?'':`<span>Total <b>${pcs} pcs</b></span>`}</div>`;
   const kaki=cek?'':per?`<div class="sign"><div><div class="sl">Diperiksa oleh</div></div><div><div class="sl">Tanggal</div></div></div>`:`<div class="sign"><div><div class="sl">Diterima oleh</div></div><div><div class="sl">Tanggal datang</div></div></div>`;
-  if(hal)return G.map((g,i)=>{no=0;return `<div${i?' class="pr-pb"':''}>${prHead(judul+': '+g.nm,sub)}<table>${th}<tbody>${isi(g)}</tbody></table>${kaki}</div>`}).join('');
-  return kep+`<table>${th}<tbody>${G.map(isi).join('')}</tbody></table>${kaki}`;
+  if(hal)return G.map((g,i)=>{no=0;return `<div${i?' class="pr-pb"':''}>${prHead(judul+': '+g.nm,sub)}<table class="pd">${th}<tbody>${isi(g)}</tbody></table>${kaki}</div>`}).join('');
+  return kep+`<table class="pd">${th}<tbody>${G.map(isi).join('')}</tbody></table>${kaki}`;
 }
 function rlCetakGo(unduh){
   const S=window._rlC,G=rlGrup(rlSumber(S.j)).filter(g=>!S.off[g.nm.toLowerCase()]);if(!G.length)return toast('Pilih jenis barang dulu');
@@ -24141,6 +24147,11 @@ function rwBagi(x){
   const L=String((x&&x.ket)||'').split(/[,;]+/).map(s=>s.trim()).filter(Boolean);if(L.length<2)return null;
   const o=[];for(const s of L){const m=s.match(/^([^:\d][^:]*?)\s+(\d{1,4})$/);if(!m||!(+m[2]>0))return null;o.push({w:rwNama(m[1]),n:+m[2]})}
   return rwJum(o)===(+x.qty||0)?o:null;
+}
+/* catatan lama berisi rincian warna yang sama namanya dengan isian warna sekarang: sudah tergantikan, tidak ikut dicetak */
+function rwUsang(x){
+  const L=String((x&&x.ket)||'').split(/[,;]+/).map(s=>s.trim()).filter(Boolean),ada=new Set((x.wr||[]).map(v=>v.w.toLowerCase()));
+  return L.length>0&&L.every(s=>{const m=s.match(/^([^:\d][^:]*?)\s+(\d{1,4})$/);return m&&ada.has(rwNama(m[1]).toLowerCase())});
 }
 /* warna + keterangan dalam satu teks */
 function rwKet(x){return [rwTxt(x),x&&x.ket].filter(Boolean).join(' · ')}
