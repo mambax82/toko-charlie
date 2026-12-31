@@ -3466,6 +3466,12 @@ html.staf .dk-i{display:none}
 .hp-f .f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:560px){.hp-f .f3{grid-template-columns:1fr 1fr}.hp-f .f3 .fld:first-child{grid-column:1/-1}.nb-i{padding-left:12px;grid-template-columns:minmax(0,1fr) 132px}}
 #rkNota .sub{margin-bottom:10px}
+/* v140 */
+#modalBox input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none}
+#modalBox .fld{min-width:0}#modalBox{overflow-x:hidden;overflow-x:clip}
+.nb-z{grid-column:1/-1;margin:0}.nb-z[hidden]{display:none}
+.rk-gh .btn{min-height:44px;margin:0 0 6px}
+.nb-i .nb-z input{width:22px;height:22px;min-height:0;flex:none;padding:0}
 </style>
 </head>
 <body>
@@ -3478,7 +3484,7 @@ html.staf .dk-i{display:none}
   <button class="tb-btn" id="tbCari" onclick="cariModal('')" aria-label="Cari barang, pelanggan, nota" title="Cari cepat (/)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tbt">Cari<span class="tbt-p"> barang, pelanggan, nota</span></span></button>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
-<footer class="app-foot">Toko Charlie POS · versi 139</footer>
+<footer class="app-foot">Toko Charlie POS · versi 140</footer>
 <nav class="bnav" id="bnav" aria-label="Menu bawah"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="modal-bk" id="modalBk"><div class="modal" id="modalBox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -15003,7 +15009,7 @@ function rkCatRowHtml(r,s,otwM,gi){
       <div class="rk-n"><b class="tap" onclick="rkCatMenu('${x.id}')">${p?brgHtml(p):esc(r.nama)}</b></div>
       ${pel.length?`<div class="rk-why">${rkWhyHtml(Object.assign({},s,{why:pel}))}</div>`:''}
       <div class="meta">${info}</div>
-      ${x.tg?'<div class="rk-why"><span class="badge a">belum ready, menunggu kabar suplier</span></div>':''}${x.ket?`<div class="rk-ket">${esc(x.ket)}</div>`:''}
+      ${x.tg?'<div class="rk-why"><span class="badge a">belum ready, menunggu kabar suplier</span></div>':''}${ntKet(x)?`<div class="rk-ket">${esc(ntKet(x))}</div>`:''}
     </div>
     <div class="rk-q">
       ${rwBox('x:'+x.id,r.nama,'rkcq_'+x.id)}
@@ -15217,7 +15223,7 @@ function rkCatMenu(id){
   </div>
   <div class="sheet-list">
     ${act(`rkKetModal('${id}')`,'edit','Keterangan',x.ket?esc(x.ket):'cth: warna coklat, tanya harga dulu')}
-    ${act(`rkCatPesanModal(['${id}'])`,'check','Sudah dibeli','Barang ini saja, isi jumlah dan harga dari nota')}
+    ${act(`rkCatPesanModal(['${id}'])`,'check','Sudah dibeli','Isi jumlah dan harga dari nota, bisa sekalian barang lain')}
     ${act(`ntTunggu('${id}')`,'clock',x.tg?'Hapus tanda belum ready':'Tandai belum ready','Suplier belum punya barangnya, menunggu kabar')}
     ${p?act(`prodHistModal('${p.id}')`,'list','Detail barang','Riwayat jual, harga, stok'):''}
     ${p?act(`stokAdjModal('${p.id}')`,'box','Ubah stok','Kalau stok di app tidak sesuai rak / gudang'):''}
@@ -15475,6 +15481,7 @@ function rkLineMenu(id){
   <div class="sheet-list">
     ${bisa&&x.status==='dipesan'?`<button onclick="rkTerimaModal(['${id}'])">${ic('check')}<span>Terima barang<span class="sd">${p?'Stok bertambah, harga beli tercatat':'Barang di luar database: tandai sudah datang'}</span></span></button>`:''}
     <button onclick="rkUbahQtyModal('${id}')">${ic('edit')}<span>Ubah jumlah dan warna</span></button>
+    <button onclick="kpSupModal(['${id}'])">${ic('box')}<span>${x.supId&&supById(x.supId)?'Ganti suplier':'Isi suplier'}<span class="sd">${x.supId&&supById(x.supId)?esc(supLabel(x.supId)):'Belum ada suplier'}</span></span></button>
     ${x.status==='dipesan'?`<button onclick="rkKeCatatan('${id}')">${ic('undo')}<span>Kembalikan ke catatan<span class="sd">Kalau tadi salah tandai Sudah dipesan</span></span></button>`:''}
     <button class="danger" onclick="rkBatal('${id}')">${ic('x')}<span>Batalkan pesanan<span class="sd">Barang kembali ke saran bila masih kurang</span></span></button>
   </div>
@@ -21053,8 +21060,13 @@ function foldPasang(){
 (function(){const _r=render;render=function(){const x=_r.apply(this,arguments);try{foldPasang()}catch(e){console.warn('fold',e)}return x};try{foldPasang()}catch(e){}})();
 
 /* ===================== v107: CATATAN VERSI ===================== */
-const APP_VERSI='139';
+const APP_VERSI='140';
 const CATATAN_VERSI=[
+ {v:'140',tgl:'31 Des 2026',baru:[
+   'Sudah dibeli: total langsung ikut saat jumlah warna diubah, dan sisanya bisa dipilih tetap di catatan atau tidak jadi.',
+   'Sudah dibeli dari satu barang: barang lain di catatan ikut tampil, jadi satu nota cukup sekali simpan.',
+   'Suplier bisa diisi di Kapal berikutnya, dan nota yang diinput satu per satu bisa digabung.'],
+  uji:['Restock: buka Kapal berikutnya, tekan Isi suplier.','Restock, Nota belanja: tekan Gabungkan nota.']},
  {v:'139',tgl:'31 Des 2026',baru:[
    'Catatan belanja: tombol Sudah dibeli untuk mencatat nota, lengkap dengan harga dan status bayar. Sisa yang belum ready tetap di catatan.',
    'Kapal berikutnya: barang yang sudah dibeli menumpuk di satu daftar sampai kapalnya berangkat, dan dicetak jadi satu.',
@@ -24244,7 +24256,7 @@ function rwBaca(x){
   const E=[...document.querySelectorAll('.rw-i')].filter(e=>e.dataset.id===x.id);if(!E.length)return null;
   return x.wr.map((v,i)=>{const e=E.find(y=>+y.dataset.i===i);return {w:v.w,n:e?Math.max(0,parseInt(String(e.value).replace(/\D/g,''))||0):(+v.n||0)}});
 }
-function rwIsiJum(id,cls){const x=rkDbR().find(y=>y.id===id),t=[...document.querySelectorAll('.'+cls)].find(e=>e.dataset.id===id);if(x&&t)t.value=rwJum(rwBaca(x))}
+function rwIsiJum(id,cls){const x=rkDbR().find(y=>y.id===id),t=[...document.querySelectorAll('.'+cls)].find(e=>e.dataset.id===id);if(x&&t)t.value=rwJum(rwBaca(x));if(t&&t.closest('.nb-r'))ntHitung()}
 /* barang datang per warna: stok warna ikut naik kalau barang itu memang sudah dihitung per warna */
 function rwStokMasuk(p,wr,ke,stokLama){
   if(!wr||!(p.varianW||[]).length||!(wCatat(p)||stokLama<=0))return;
@@ -24267,13 +24279,17 @@ function ntNaik(x){
   const d=(+x.hbl||0)>0&&(+x.hb||0)>0?x.hb-x.hbl:0;
   return d?`<span class="own"><span class="badge ${d>0?'a':'g'}">harga ${d>0?'naik':'turun'} ${fmtRp(Math.abs(d))}</span> <span class="meta">dari ${fmtRp(x.hbl)} jadi ${fmtRp(x.hb)}</span></span>`:'';
 }
+/* catatan "warna laku: ..." yang dulu ditulis otomatis tidak ditampilkan lagi */
+function ntKet(x){return String((x&&x.ket)||'').replace(/^warna laku: [^·]*(· )?/,'').trim()}
+/* suplier baris pesanan. Barang yang belum punya suplier ikut diisi, supaya belanja berikutnya terisi sendiri */
+function ntSupIsi(x,sid,pm){if(!sid)return false;x.supId=sid;const p=x.pid?pm[x.pid]:null;if(p&&!(p.supId&&supById(p.supId))){p.supId=sid;return true}return false}
 /* ---------- Sudah dibeli ---------- */
 function rkCatPesanModal(ids){
   const {g,keys}=rkCatGroups(rkCatRows());
-  const L=[].concat(...keys.map(k=>g[k].map(r=>r.x))).filter(x=>!ids||ids.includes(x.id));if(!L.length){closeModal();return toast('Catatan kosong')}
-  const pm=lapProdMap(),satu=L.length===1,sid=satu?rkCatSupOf(L[0],pm):'';window._nt={st:''};
+  const L=[].concat(...keys.map(k=>g[k].map(r=>r.x)));if(ids)L.sort((a,b)=>ids.includes(b.id)-ids.includes(a.id));if(!L.length||(ids&&!L.some(x=>ids.includes(x.id)))){closeModal();return toast('Catatan kosong')}
+  const pm=lapProdMap(),dipilih=x=>!!ids&&ids.includes(x.id),satu=L.length===1,sid=ids?rkCatSupOf(L[0],pm):'';window._nt={st:''};
   openModal(`<h2>Sudah dibeli</h2>
-  <div class="sub">${satu?'':'Centang barang yang ada di nota, lalu cocokkan jumlah dan harganya. '}Sisa yang belum dibeli tetap di catatan.</div>
+  <div class="sub">${satu?'Cocokkan jumlah dan harganya dengan nota.':'Centang semua barang yang ada di nota, lalu cocokkan jumlah dan harganya. Sekali simpan untuk satu nota.'}</div>
   <div class="f f2" style="margin-top:10px">
     <div class="fld"><label for="rc_s">Beli di (suplier)</label><input id="rc_s" list="rc_sd" autocomplete="off" maxlength="60" placeholder="cth: Tunggal Jaya" value="${sid?esc(supLabel(sid)):''}"><datalist id="rc_sd">${supSorted().map(s=>`<option value="${esc(s.nama)}">`).join('')}</datalist></div>
     <div class="fld"><label for="rc_t">Tanggal nota</label><input id="rc_t" type="date" value="${todayStr()}" max="${todayStr()}"></div>
@@ -24282,11 +24298,11 @@ function rkCatPesanModal(ids){
   </div>
   ${L.length>6?`<div class="fld" style="margin-top:12px"><label for="rc_q">Cari barang di catatan</label><input id="rc_q" autocomplete="off" placeholder="cth: 8r3" oninput="ntSaring(this.value)"></div>`:''}
   <div class="nb-l">${L.map(x=>{const p=x.pid?pm[x.pid]:null,h=p?+p.hargaBeli||0:0;
-    return `<div class="nb-r${satu?' on':''}" data-id="${x.id}" data-c="${esc(anaN([x.nama,p?namaLengkap(p):'',x.merk].join(' ')))}">
-      <label class="nb-h"><input type="checkbox" class="rc-cb" data-id="${x.id}" ${satu?'checked':''} onchange="this.closest('.nb-r').classList.toggle('on',this.checked);ntHitung()"><span class="nb-n"><b>${p?brgHtml(p):esc(x.nama)}</b><span class="meta">di catatan ${x.qty} pcs${rwAda(x)?': '+esc(rwTxt(x)):''}${x.ket?' · '+esc(x.ket):''}</span></span></label>
+    return `<div class="nb-r${dipilih(x)?' on':''}" data-id="${x.id}" data-c="${esc(anaN([x.nama,p?namaLengkap(p):'',x.merk].join(' ')))}">
+      <label class="nb-h"><input type="checkbox" class="rc-cb" data-id="${x.id}" ${dipilih(x)?'checked':''} onchange="this.closest('.nb-r').classList.toggle('on',this.checked);ntHitung()"><span class="nb-n"><b>${p?brgHtml(p):esc(x.nama)}</b><span class="meta">di catatan ${x.qty} pcs${rwAda(x)?': '+esc(rwTxt(x)):''}${ntKet(x)?' · '+esc(ntKet(x)):''}</span></span></label>
       <div class="nb-i">${rwIsi(x,'rc-q')}<span class="dt-l">${rwAda(x)?'Total':'Jumlah'}</span><input class="dt-q rc-q" data-id="${x.id}" value="${x.qty}" inputmode="numeric" ${rwAda(x)?'readonly ':''}oninput="ntHitung()" aria-label="jumlah dibeli">
         <span class="dt-l own">Harga per pcs</span><input class="dt-h rc-h own" data-id="${x.id}" data-l="${h}" value="${h?fmtIn(h):''}" inputmode="numeric" placeholder="Rp" oninput="liveDots(this);ntHitung()" aria-label="harga per pcs">
-        <div class="nb-x" data-x="${x.id}"></div></div></div>`}).join('')}</div>
+        <div class="nb-x" data-x="${x.id}"></div><label class="chk nb-z" hidden><input type="checkbox" class="rc-z" data-id="${x.id}" checked><span><span class="nb-zt"></span><span class="sd">Hapus centangnya kalau sisanya tidak jadi dibeli.</span></span></label></div></div>`}).join('')}</div>
   <div class="nb-t"><span id="nt_n">Belum ada yang dicentang</span><b class="mn own" id="nt_rp">${fmtRp(0)}</b></div>
   <div class="own"><div class="fld" style="margin-top:12px"><label id="nt_sl">Status bayar</label><div class="nb-s" role="radiogroup" aria-labelledby="nt_sl">${Object.keys(NT_ST).map(k=>`<button type="button" role="radio" class="chip" data-s="${k}" aria-checked="false" onclick="ntStatus('${k}')">${NT_ST[k][0]}</button>`).join('')}</div></div>
   <div class="fld" id="nt_byb" style="margin-top:10px" hidden><label for="nt_by">Sudah dibayar (Rp)</label><input id="nt_by" inputmode="numeric" oninput="liveDots(this)"></div></div>
@@ -24301,7 +24317,8 @@ function ntHitung(){
   document.querySelectorAll('.nb-r').forEach(r=>{
     const id=r.dataset.id,q=numOf(r.querySelector('.rc-q').value),hi=r.querySelector('.rc-h'),h=numOf(hi.value),l=+hi.dataset.l||0,x=D[id];if(!x)return;
     const sisa=(+x.qty||0)-q,d=h&&l?h-l:0,o=r.querySelector('.nb-x');
-    if(o)o.innerHTML=(h&&q?`<span class="own">${q} × ${fmtRp(h)} = <b>${fmtRp(q*h)}</b></span>`:'')+(d?`<span class="own"><span class="badge ${d>0?'a':'g'}">harga ${d>0?'naik':'turun'} ${fmtRp(Math.abs(d))}</span> dari ${fmtRp(l)}</span>`:'')+(sisa>0?`<span>Sisa ${sisa} pcs tetap di catatan, ditandai belum ready</span>`:'');
+    if(o)o.innerHTML=(h&&q?`<span class="own">${q} × ${fmtRp(h)} = <b>${fmtRp(q*h)}</b></span>`:'')+(d?`<span class="own"><span class="badge ${d>0?'a':'g'}">harga ${d>0?'naik':'turun'} ${fmtRp(Math.abs(d))}</span> dari ${fmtRp(l)}</span>`:'');
+    const z=r.querySelector('.nb-z');if(z){z.hidden=!(sisa>0&&q>0);z.querySelector('.nb-zt').textContent='Sisa '+sisa+' pcs tetap di catatan (belum ready)'}
     if(!r.querySelector('.rc-cb').checked)return;n++;pcs+=q;if(h)rp+=q*h;else tanpa++;
   });
   const a=document.getElementById('nt_n'),b=document.getElementById('nt_rp');
@@ -24317,7 +24334,7 @@ function rkCatPesanSave(){
   if(typeof tabBolehSimpan==='function'&&!tabBolehSimpan())return;
   const on=new Set([...document.querySelectorAll('.rc-cb')].filter(c=>c.checked).map(c=>c.dataset.id));
   if(!on.size)return toast('Belum ada yang dicentang');
-  const qv={},hv={};document.querySelectorAll('.rc-q').forEach(i=>{qv[i.dataset.id]=numOf(i.value)});document.querySelectorAll('.rc-h').forEach(i=>{hv[i.dataset.id]=numOf(i.value)});
+  const buang=new Set([...document.querySelectorAll('.rc-z')].filter(c=>!c.checked).map(c=>c.dataset.id)),qv={},hv={};document.querySelectorAll('.rc-q').forEach(i=>{qv[i.dataset.id]=numOf(i.value)});document.querySelectorAll('.rc-h').forEach(i=>{hv[i.dataset.id]=numOf(i.value)});
   const g=k=>String((document.getElementById(k)||{}).value||'').trim(),kunci=stafTerkunci(),st=(window._nt||{}).st||'';
   if([...on].some(id=>!(qv[id]>0)))return toast('Ada jumlah yang masih kosong');
   if(!kunci&&!st)return toast('Pilih status bayar dulu');
@@ -24331,11 +24348,11 @@ function rkCatPesanSave(){
     if(!on.has(x.id)||x.status!=='catatan')return;
     const q=qv[x.id],p=x.pid?pm[x.pid]:null,wb=rwBaca(x),q0=+x.qty||0;
     if(wb){const sw=x.wr.map((v,i)=>({w:v.w,n:Math.max(0,v.n-wb[i].n)})).filter(v=>v.n>0);
-      if(sw.length)sisa.push(Object.assign({},x,{id:uid(),qty:rwJum(sw),wr:sw,tg:1}));x.wr=wb.filter(v=>v.n>0);if(!x.wr.length)delete x.wr}
-    else if(q<q0)sisa.push(Object.assign({},x,{id:uid(),qty:q0-q,tg:1}));
+      if(sw.length&&!buang.has(x.id))sisa.push(Object.assign({},x,{id:uid(),qty:rwJum(sw),wr:sw,tg:1}));x.wr=wb.filter(v=>v.n>0);if(!x.wr.length)delete x.wr}
+    else if(q<q0&&!buang.has(x.id))sisa.push(Object.assign({},x,{id:uid(),qty:q0-q,tg:1}));
     const s2=sid||rkCatSupOf(x,pm);
     x.status='dipesan';x.qty=q;x.tgl=tgl;if(tgl===todayStr())x.jp=nowTime();delete x.tg;
-    if(s2)x.supId=s2;else delete x.supId;
+    delete x.supId;if(ntSupIsi(x,s2,pm))prodCh=true;
     x.nid=nid;if(no)x.nno=no;if(st)x.nst=st;if(by)x.nby=by;if(kb)x.kb=1;
     const h=kunci?0:hv[x.id]||0;
     if(h>0){ntHarga(x,p,h,tgl,q,s2);if(p)prodCh=true}else if(p&&(+p.hargaBeli||0)>0)x.hb=+p.hargaBeli;
@@ -24362,7 +24379,7 @@ function ntSisa(g){return g.st==='lunas'?0:Math.max(0,g.rp-(g.st==='sebagian'?g.
 function ntHtml(){
   const batas=addDays(todayStr(),-60),N=ntDaftar().filter(g=>g.st!=='lunas'||g.tgl>=batas);if(!N.length)return '';
   const u=N.reduce((s,g)=>s+ntSisa(g),0);
-  return `<div class="card own" id="rkNota" style="margin-top:14px"><h2>Nota belanja</h2><div class="sub">${u?'Belum dibayar ke suplier '+fmtRp(u):'Semua nota sudah lunas'}. Ketuk nota untuk mengubah status bayar atau harga.</div>
+  return `<div class="card own" id="rkNota" style="margin-top:14px"><h2>Nota belanja</h2><div class="sub">${u?'Belum dibayar ke suplier '+fmtRp(u):'Semua nota sudah lunas'}. Ketuk nota untuk mengubah suplier, status bayar, atau harga.</div>${N.length>1?`<div class="kp-a"><button class="btn ghost sm" onclick="ntGabung()">Gabungkan nota</button></div>`:''}
     ${N.map(g=>{const s=NT_ST[g.st]||['Status belum diisi','n'],nk=g.L.filter(x=>x.hbl&&x.hb>x.hbl).length;return `<button type="button" class="nb-b" onclick="ntModal('${g.id}')"><span><b>${esc(g.sid&&supById(g.sid)?supLabel(g.sid):'Tanpa suplier')}</b><span class="meta">${fmtTglS(g.tgl)}${g.no?' · nota '+esc(g.no):''} · ${g.L.length} barang, ${g.pcs} pcs${nk?' · '+nk+' harga naik':''}</span></span><span class="nb-k"><b class="mn">${fmtRp(g.rp)}</b><span class="badge ${s[1]}">${s[0]}</span>${g.st==='sebagian'?`<span class="meta">sisa ${fmtRp(ntSisa(g))}</span>`:''}</span></button>`}).join('')}</div>`;
 }
 function ntModal(id){
@@ -24384,7 +24401,7 @@ function ntSimpan(id){
   const a=rkDb(),tot=a.filter(x=>x.nid===id&&x.status!=='batal'&&x.status!=='catatan').reduce((s,x)=>s+(hv[x.id]||+x.hb||0)*(+x.qty||0),0);
   if(st==='sebagian'&&tot>0&&by>=tot)return toast('Yang dibayar sama atau lebih dari total. Pilih Lunas.');
   const pm=lapProdMap(),sp=g('rc_s')?supEnsure(g('rc_s')):null;let prodCh=false;
-  a.forEach(x=>{if(x.nid!==id)return;x.nst=st;if(by)x.nby=by;else delete x.nby;const no=g('rc_no');if(no)x.nno=no;else delete x.nno;if(sp)x.supId=sp.id;
+  a.forEach(x=>{if(x.nid!==id)return;x.nst=st;if(by)x.nby=by;else delete x.nby;const no=g('rc_no');if(no)x.nno=no;else delete x.nno;if(sp&&ntSupIsi(x,sp.id,pm))prodCh=true;
     const h=hv[x.id]||0,l=+x.hb||0,p=x.pid?pm[x.pid]:null;if(!(h>0)||h===l)return;
     if(!l||!p||(+p.hargaBeli||0)!==l){if(p&&!l){ntHarga(x,p,h,x.tgl,x.qty,x.supId);prodCh=true}else x.hb=h;return}
     /* salah ketik dibetulkan: harga beli barang dan selisih yang menunggu ikut dibetulkan */
@@ -24395,11 +24412,53 @@ function ntSimpan(id){
   if(!rkSave(a))return;if(prodCh)saveProd();anaReset();closeModal();render();toast('Nota disimpan: '+NT_ST[st][0].toLowerCase());
 }
 
+/* satu nota yang terlanjur diinput satu per satu, digabung jadi satu */
+function ntGabung(){
+  const N=ntDaftar();window._nt={st:''};
+  openModal(`<h2>Gabungkan nota</h2><div class="sub">Centang yang sebenarnya satu nota. Barang, jumlah, dan harganya tidak berubah.</div>
+  <div class="nb-l">${N.map(g=>`<label class="nb-h kp-r"><input type="checkbox" class="ng-c" data-id="${g.id}" onchange="ntGabungJum()"><span class="nb-n"><b>${g.L.slice(0,3).map(x=>esc(rkNamaLine(x))).join(', ')}${g.L.length>3?' dan '+(g.L.length-3)+' lain':''}</b><span class="meta">${esc(g.sid&&supById(g.sid)?supLabel(g.sid):'Tanpa suplier')} · ${fmtTglS(g.tgl)} · ${g.pcs} pcs · ${fmtRp(g.rp)}${g.st?' · '+NT_ST[g.st][0].toLowerCase():''}</span></span></label>`).join('')}</div>
+  <div class="nb-t"><span id="ng_n">Belum ada yang dicentang</span><b class="mn" id="ng_rp">${fmtRp(0)}</b></div>
+  <div class="f f2" style="margin-top:12px"><div class="fld"><label for="rc_s">Suplier</label><input id="rc_s" list="rc_sd" autocomplete="off" maxlength="60" placeholder="cth: Tunggal Jaya"><datalist id="rc_sd">${supSorted().map(s=>`<option value="${esc(s.nama)}">`).join('')}</datalist></div>
+    <div class="fld"><label for="rc_no">Nomor nota (boleh kosong)</label><input id="rc_no" autocomplete="off" maxlength="30"></div></div>
+  <div class="fld" style="margin-top:12px"><label id="nt_sl">Status bayar</label><div class="nb-s" role="radiogroup" aria-labelledby="nt_sl">${Object.keys(NT_ST).map(k=>`<button type="button" role="radio" class="chip" data-s="${k}" aria-checked="false" onclick="ntStatus('${k}')">${NT_ST[k][0]}</button>`).join('')}</div></div>
+  <div class="fld" id="nt_byb" style="margin-top:10px" hidden><label for="nt_by">Sudah dibayar (Rp)</label><input id="nt_by" inputmode="numeric" oninput="liveDots(this)"></div>
+  <div class="btnrow"><button class="btn orange" onclick="ntGabungSimpan()">${ic('check')} Gabungkan</button><button class="btn ghost" onclick="closeModal()">Batal</button></div>`,'wide');
+}
+function ntGabungPilih(){const s=new Set([...document.querySelectorAll('.ng-c')].filter(c=>c.checked).map(c=>c.dataset.id));return ntDaftar().filter(g=>s.has(g.id))}
+function ntGabungJum(){
+  const L=ntGabungPilih(),s=document.getElementById('rc_s'),no=document.getElementById('rc_no');document.getElementById('ng_n').textContent=L.length?L.reduce((a,g)=>a+g.L.length,0)+' barang, '+L.reduce((a,g)=>a+g.pcs,0)+' pcs':'Belum ada yang dicentang';document.getElementById('ng_rp').textContent=fmtRp(L.reduce((a,g)=>a+g.rp,0));
+  const a=L.find(g=>g.sid&&supById(g.sid)),b=L.find(g=>g.no);if(!s.value&&a)s.value=supLabel(a.sid);if(!no.value&&b)no.value=b.no;
+  if(!_nt.st&&L.length&&L.every(g=>g.st&&g.st!=='sebagian'&&g.st===L[0].st))ntStatus(L[0].st);
+}
+function ntGabungSimpan(){
+  if(typeof tabBolehSimpan==='function'&&!tabBolehSimpan())return;
+  const G=ntGabungPilih(),v=k=>String((document.getElementById(k)||{}).value||'').trim(),st=_nt.st,by=st==='sebagian'?numOf(v('nt_by')):0,tot=G.reduce((a,g)=>a+g.rp,0);
+  if(G.length<2)return toast('Centang minimal dua nota');if(!st)return toast('Pilih status bayar dulu');if(st==='sebagian'&&!(by>0))return toast('Isi jumlah yang sudah dibayar');
+  if(st==='sebagian'&&tot>0&&by>=tot)return toast('Yang dibayar sama atau lebih dari total. Pilih Lunas.');
+  const s=new Set(G.map(g=>g.id)),id=G[0].id,sp=v('rc_s')?supEnsure(v('rc_s')):null,no=v('rc_no'),a=rkDb(),pm=lapProdMap();let pc=false;
+  a.forEach(x=>{if(!s.has(x.nid))return;x.nid=id;x.nst=st;if(by)x.nby=by;else delete x.nby;if(no)x.nno=no;else delete x.nno;if(sp&&ntSupIsi(x,sp.id,pm))pc=true});
+  if(!rkSave(a))return;if(pc)saveProd();closeModal();render();toast(G.length+' nota digabung jadi satu');
+}
+/* ---------- Suplier per barang ---------- */
+function kpSupModal(ids){
+  const pm=lapProdMap(),L=rkDbR().filter(x=>ids.includes(x.id));if(!L.length)return closeModal();const s=L[0].supId&&supById(L[0].supId)?supLabel(L[0].supId):'',semua=supSorted();
+  openModal(`<h2>Suplier</h2><div class="sub">${L.length>1?'Centang barang dari suplier yang sama.':rkLineHtml(L[0])}</div>
+  ${L.length>1?`<div class="nb-l">${L.map(x=>{const p=x.pid?pm[x.pid]:null;return `<label class="nb-h kp-r"><input type="checkbox" class="ks-c" data-id="${x.id}" checked><span class="nb-n"><b>${p?brgHtml(p):esc(x.nama)}</b><span class="meta">${x.qty} pcs</span></span></label>`}).join('')}</div>`:`<input type="checkbox" class="ks-c" data-id="${L[0].id}" checked hidden>`}
+  ${semua.length?`<div class="mh">Pilih suplier</div><div class="rl-hr">${semua.slice(0,12).map(q=>`<button type="button" class="chip" onclick="document.getElementById('ks_s').value=${jsa(q.nama)}">${esc(q.nama)}</button>`).join('')}</div>`:''}
+  <div class="fld" style="margin-top:12px"><label for="ks_s">Nama suplier</label><input id="ks_s" autocomplete="off" maxlength="60" placeholder="ketik nama baru atau pilih" value="${esc(s)}"></div>
+  <div class="btnrow"><button class="btn orange" onclick="kpSupSave()">${ic('check')} Simpan</button><button class="btn ghost" onclick="closeModal()">Batal</button></div>`);
+}
+function kpSupSave(){
+  const n=String(document.getElementById('ks_s').value||'').trim(),s=new Set([...document.querySelectorAll('.ks-c')].filter(c=>c.checked).map(c=>c.dataset.id));if(!n)return toast('Isi nama supliernya');if(!s.size)return toast('Belum ada yang dicentang');
+  const sp=supEnsure(n),a=rkDb(),pm=lapProdMap();let pc=false,k=0;a.forEach(x=>{if(!s.has(x.id))return;k++;if(ntSupIsi(x,sp.id,pm))pc=true});
+  if(!rkSave(a))return;if(pc)saveProd();closeModal();render();toast(k+' barang: suplier '+sp.nama);
+}
+
 /* ---------- Kapal ---------- */
 function kpBaris(x,pm){
   const p=x.pid?pm[x.pid]:null,bisa=!!p||!x.pid;
   return `<div class="rowitem"><div style="min-width:0"><div class="ttl">${p?brgHtml(p):esc(x.nama)+(x.merk?` <span class="mchip">${esc(x.merk)}</span>`:'')}</div>
-    <div class="meta">${x.qty} pcs${rwAda(x)?': <b>'+esc(rwTxt(x))+'</b>':''}${x.qtyPesan?' (sisa dari '+x.qtyPesan+')':''}${x.hb?'<span class="own"> · '+fmtRp(x.hb)+'/pcs</span>':''}${(x.dcIds||[]).length?' · ditunggu pelanggan':''}${x.ket?' · '+esc(x.ket):''}${p?'':x.pid?' · produk sudah dihapus':' · di luar database'}</div>${ntNaik(x)}</div>
+    <div class="meta">${x.qty} pcs${rwAda(x)?': <b>'+esc(rwTxt(x))+'</b>':''}${x.qtyPesan?' (sisa dari '+x.qtyPesan+')':''}${x.hb?'<span class="own"> · '+fmtRp(x.hb)+'/pcs</span>':''}${(x.dcIds||[]).length?' · ditunggu pelanggan':''}${ntKet(x)?' · '+esc(ntKet(x)):''}${p?'':x.pid?' · produk sudah dihapus':' · di luar database'}</div>${ntNaik(x)}</div>
     <span style="display:flex;gap:6px;flex-shrink:0">${bisa&&!x.kb?`<button class="btn dark sm" onclick="rkTerimaModal(['${x.id}'])">Terima</button>`:''}<button class="btn ghost xs" style="padding:5px 8px" onclick="rkLineMenu('${x.id}')" aria-label="Menu pesanan">${ic('more')}</button></span></div>`;
 }
 function kpJum(L){return L.length+' barang, '+L.reduce((s,x)=>s+(+x.qty||0),0)+' pcs'}
@@ -24409,7 +24468,7 @@ function kpHtml(D,pm){
   const L=D.filter(x=>x.kb),bisa=D.some(x=>!x.kid);if(!bisa)return '';
   return `<div class="card" id="rkKapal" style="margin-top:14px"><h2>Kapal berikutnya</h2><div class="sub">${L.length?kpJum(L)+(kpRp(L)?', '+ntRp(kpRp(L)):'')+'. Belanja baru menumpuk di sini sampai kapalnya berangkat.':'Belum ada isinya. Pilih barang yang mau dikirim.'}</div>
     <div class="kp-a">${L.length?`<button class="btn dark sm" onclick="kpBerangkat()">${ic('truck',14)} Berangkat</button><button class="btn ghost sm" onclick="kpCetak('')">${ic('print',14)} Cetak</button>`:''}<button class="btn ghost sm" onclick="kpAtur()">${ic('list',14)} Atur isi</button></div>
-    ${kpGrup(L).map(g=>`<div class="rk-gh"><b>${esc(g.nm)}</b><span class="meta">${kpJum(g.L)}</span></div>${g.L.map(x=>kpBaris(x,pm)).join('')}`).join('')}</div>`;
+    ${kpGrup(L).map(g=>`<div class="rk-gh"><b>${esc(g.nm)}</b><span class="meta">${kpJum(g.L)}</span>${g.k?'':`<span class="spacer"></span><button class="btn ghost sm" onclick="kpSupModal(${jsa(g.L.map(x=>x.id).join(','))}.split(','))">Isi suplier</button>`}</div>${g.L.map(x=>kpBaris(x,pm)).join('')}`).join('')}</div>`;
 }
 function kpAtur(){
   const pm=lapProdMap(),L=rkDbR().filter(x=>x.status==='dipesan'&&!x.kid);if(!L.length)return toast('Belum ada barang yang sudah dibeli');
