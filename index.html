@@ -3484,7 +3484,7 @@ html.staf .dk-i{display:none}
   <button class="tb-btn" id="tbCari" onclick="cariModal('')" aria-label="Cari barang, pelanggan, nota" title="Cari cepat (/)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tbt">Cari<span class="tbt-p"> barang, pelanggan, nota</span></span></button>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
-<footer class="app-foot">Toko Charlie POS · versi 140</footer>
+<footer class="app-foot">Toko Charlie POS · versi 141</footer>
 <nav class="bnav" id="bnav" aria-label="Menu bawah"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="modal-bk" id="modalBk"><div class="modal" id="modalBox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -4532,19 +4532,17 @@ function printCleanup(){document.body.classList.remove('printing');const r=docum
 window.addEventListener('afterprint',printCleanup);
 function printDoc(html,judul){
   closeModal();printCleanup();
+  if(perangkatIos()){let b;try{b=pdfBuat(html,judul)}catch(e){console.warn('pdf',e)}if(b)return setTimeout(()=>pdfSiap(b,pdfNama(judul)),0)}
   document.getElementById('printRoot').innerHTML='<div class="pr">'+html+'</div>';
   document.body.classList.add('printing');
   if(judul){window._prTitle=document.title;document.title=judul}   /* dipakai sbg nama file PDF */
-  setTimeout(()=>{try{window.print()}catch(e){printCleanup();toast('Browser ini tidak bisa mencetak langsung. Pakai Unduh file cetak')}},80);
+  setTimeout(()=>{try{window.print()}catch(e){printCleanup();toast('Browser ini tidak bisa mencetak langsung. Pakai Simpan PDF')}},80);
 }
+/* v141: file cetak berupa PDF, bukan halaman HTML */
 function downloadPrintHtml(html,judul,fname){
-  const doc='<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(judul)+'</title><style>'+PRINT_CSS+
-    ' body{margin:0;padding:18px;background:#fff} .pr-bar{position:sticky;top:0;background:#fff;padding:0 0 12px;display:flex;gap:8px}'+
-    ' .pr-bar button{font:700 15px system-ui,"Segoe UI",Arial,sans-serif;padding:10px 18px;border-radius:10px;border:none;background:#14213A;color:#fff;min-height:44px;cursor:pointer}'+
-    ' @media print{.pr-bar{display:none} body{padding:0 1px}}</style></head><body><div class="pr-bar"><button onclick="window.print()">Cetak / simpan PDF</button></div><div class="pr">'+html+'</div></body></html>';
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([doc],{type:'text/html'}));a.download=fname;
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  toast('File cetak diunduh. Buka lalu tekan Cetak');
+  let b;try{b=pdfBuat(html,judul)}catch(e){console.warn('pdf',e);return toast('PDF gagal dibuat. Pakai Cetak')}
+  const nm=pdfNama(fname||judul);if(perangkatIos())return setTimeout(()=>pdfSiap(b,nm),0);
+  pdfUnduh(b,nm);toast('PDF disimpan di folder Download');
 }
 /* Kepala dokumen cetak standar */
 function prHead(judul,sub){
@@ -7942,7 +7940,7 @@ function dcPrintModal(){
   </div>
   <div class="fld" style="margin-top:12px"><label>Judul</label><input id="dcp_judul" value="${esc(o.judul)}"></div>
   <div class="btnrow"><button class="btn orange" onclick="dcPrintGo(false)">${ic('print')} Cetak / simpan PDF</button>
-    <button class="btn ghost" onclick="dcPrintGo(true)">${ic('download')} Unduh file cetak</button>
+    <button class="btn ghost" onclick="dcPrintGo(true)">${ic('download')} Simpan PDF</button>
     <button class="btn ghost" onclick="closeModal()">Batal</button></div>`,'wide');
 }
 function dcPrSync(){
@@ -8110,7 +8108,7 @@ function stokPrintModal(){
   ${cb('nol','Ikutkan produk yang stoknya 0','')}
   ${opn?'<div class="hint">Setelah dihitung, masukkan hasilnya di Stok \u203a Hitung stok (urutan sama dengan lembar ini).</div>':''}
   <div class="btnrow"><button class="btn orange" onclick="stokPrintGo(false)">${ic('print')} Cetak / simpan PDF</button>
-  <button class="btn ghost" onclick="stokPrintGo(true)">${ic('download')} Unduh file cetak</button>
+  <button class="btn ghost" onclick="stokPrintGo(true)">${ic('download')} Simpan PDF</button>
   ${opn?`<button class="btn ghost" onclick="closeModal();stokGo('hitung')">${ic('clip')} Masukkan hasil hitung</button>`:''}
   <button class="btn ghost" onclick="closeModal()">Batal</button></div>`,'wide');
 }
@@ -21060,8 +21058,12 @@ function foldPasang(){
 (function(){const _r=render;render=function(){const x=_r.apply(this,arguments);try{foldPasang()}catch(e){console.warn('fold',e)}return x};try{foldPasang()}catch(e){}})();
 
 /* ===================== v107: CATATAN VERSI ===================== */
-const APP_VERSI='140';
+const APP_VERSI='141';
 const CATATAN_VERSI=[
+ {v:'141',tgl:'31 Des 2026',baru:[
+   'Tombol Simpan PDF menghasilkan file PDF, bukan HTML lagi.',
+   'Mencetak dari iPhone: aplikasi menyiapkan PDF, lalu dibuka lewat menu Bagikan untuk dicetak atau dikirim.'],
+  uji:['Di iPhone: Restock, Catatan belanja, Cetak. Tekan Cetak atau kirim, lalu pilih Cetak.']},
  {v:'140',tgl:'31 Des 2026',baru:[
    'Sudah dibeli: total langsung ikut saat jumlah warna diubah, dan sisanya bisa dipilih tetap di catatan atau tidak jadi.',
    'Sudah dibeli dari satu barang: barang lain di catatan ikut tampil, jadi satu nota cukup sekali simpan.',
@@ -22695,7 +22697,7 @@ function cfCetakModal(id,baru){
   <div class="sub">${esc(c.kode)} · ${esc(c.customer||'')} · ${esc(waBarang(c))}</div>
   <div class="hint" style="margin-top:8px">${baru?'Cetak Form Cicilan & Serah Terima, lalu minta pembeli tanda tangan sebelum barang dibawa. ':''}Form 2 halaman A4. Data dari aplikasi sudah terisi. No. KTP (NIK), paraf, stempel, dan tanda tangan diisi di kertas.</div>
   <div class="btnrow"><button type="button" class="btn dark" onclick="cfCetak('${id}')">${ic('print')} Cetak form</button>
-    <button type="button" class="btn ghost" onclick="cfCetak('${id}',1)">${ic('download')} Unduh file cetak</button>
+    <button type="button" class="btn ghost" onclick="cfCetak('${id}',1)">${ic('download')} Simpan PDF</button>
     <button type="button" class="btn ghost" onclick="${baru?'closeModal()':`cicDetailModal('${id}')`}">${baru?'Nanti':'Kembali'}</button></div>`);
 }
 function cfCetak(id,dl){
@@ -23913,7 +23915,7 @@ function rlCetakGambar(){
   ${G.length?`<div class="mh">Jenis barang yang dicetak</div>
   <div class="rl-hr">${G.length>1?`<button type="button" class="chip" onclick="rlCetakSemua()">${n?'Kosongkan':'Pilih semua'}</button>`:''}${G.map(g=>{const id=g.nm.toLowerCase(),on=!S.off[id];return `<button type="button" class="chip ${on?'on':''}" aria-pressed="${on}" onclick="_rlC.off[${jsa(id)}]=${on};rlCetakGambar()">${esc(g.nm)} <span class="n">${g.L.length}</span></button>`}).join('')}</div>
   <label class="rl-hal"><input type="checkbox" ${S.hal?'checked':''} onchange="_rlC.hal=this.checked"> Tiap jenis di kertas sendiri</label>`:'<div class="empty">Tidak ada yang bisa dicetak.</div>'}
-  <div class="btnrow"><button class="btn orange" ${n?'':'disabled'} onclick="rlCetakGo()">${ic('print')} Cetak ${n} barang</button><button class="btn ghost" ${n?'':'disabled'} onclick="rlCetakGo(1)">Unduh file cetak</button><button class="btn ghost" onclick="closeModal()">Tutup</button></div>`,'wide');
+  <div class="btnrow"><button class="btn orange" ${n?'':'disabled'} onclick="rlCetakGo()">${ic('print')} Cetak ${n} barang</button><button class="btn ghost" ${n?'':'disabled'} onclick="rlCetakGo(1)">Simpan PDF</button><button class="btn ghost" onclick="closeModal()">Tutup</button></div>`,'wide');
 }
 function rlCetakSemua(){const S=window._rlC,G=rlGrup(rlSumber(S.j)),ada=G.some(g=>!S.off[g.nm.toLowerCase()]);S.off={};if(ada)G.forEach(g=>S.off[g.nm.toLowerCase()]=true);rlCetakGambar()}
 function rlSheet(j,G,hal){
@@ -24622,6 +24624,112 @@ function hpTiba(p,h,tgl){
   if(m0>0)m1=m0+(+p.mTgu||0);else if(b>0)m1=b+(+p.ongkir||0);
   delete p.mTgu;if(m1===m0||!(m1>0))return null;
   p.hargaLog=(p.hargaLog||[]).slice(-29);p.hargaLog.push({tgl,mLama:m0,mBaru:m1,jLama:+p.jual||0,jBaru:+p.jual||0,ket:'barang tiba'});p.modal=m1;return {m0,m1};
+}
+</script>
+<script>
+/* ===================== PDF TANPA PUSTAKA (v141) =====================
+   Lembar cetak digambar ulang jadi PDF: posisi tulisan, garis, dan warna dibaca dari tata letak HTML-nya, lalu dibagi per halaman A4.
+   Dipakai untuk Simpan PDF di semua perangkat, dan untuk mencetak di iPhone/iPad: aplikasi di layar utama iPhone tidak bisa
+   membuka jendela cetak, jadi PDF-nya dibuka lewat menu Bagikan (di sana ada Cetak, Simpan ke File, dan WhatsApp). */
+const PDF_W=('278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500|278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556').split('|').map(s=>s.split(',').map(Number));
+const PDF_CP={0x20AC:128,0x201A:130,0x0192:131,0x201E:132,0x2026:133,0x2020:134,0x2021:135,0x02C6:136,0x2030:137,0x0160:138,0x2039:139,0x0152:140,0x017D:142,0x2018:145,0x2019:146,0x201C:147,0x201D:148,0x2022:149,0x2013:150,0x2014:151,0x02DC:152,0x2122:153,0x0161:154,0x203A:155,0x0153:156,0x017E:158,0x0178:159};
+const PDF_GANTI={'\u2212':'-','\u2192':'->','\u2190':'<-','\u2265':'>=','\u2264':'<=','\u00a0':' ','\u202f':' ','\u2009':' '};
+function pdfKode(s){const o=[];for(const c0 of String(s)){for(const c of (PDF_GANTI[c0]||c0)){const k=c.codePointAt(0);o.push(k>=32&&k<127||k>=160&&k<256?k:PDF_CP[k]||63)}}return o}
+function pdfTeks(k){return '('+k.map(c=>c===40||c===41||c===92?'\\'+String.fromCharCode(c):c<127?String.fromCharCode(c):'\\'+c.toString(8).padStart(3,'0')).join('')+')'}
+function pdfLebar(k,b,s){const W=PDF_W[b?1:0];return k.reduce((a,c)=>a+(W[c-32]||556),0)*s/1000}
+function pdfWarna(s){const m=String(s).match(/[\d.]+/g);if(!m||m.length<3||(m.length>3&&+m[3]===0))return null;return m.slice(0,3).map(v=>(+v/255).toFixed(3)).join(' ')}
+const pdfN=n=>(Math.round(n*100)/100).toString();
+/* balikan daftar gambar: r = kotak isi, t = tulisan, g = garis putus/centang; plus batas yang tidak boleh terpotong */
+function pdfBaca(root){
+  const O=root.getBoundingClientRect(),X=r=>r.left-O.left,Y=r=>r.top-O.top,D=[],atom=[],paksa=[],kepala=[];
+  const cv=document.createElement('canvas').getContext('2d'),ras={};
+  const rasio=cs=>{const k=cs.fontWeight+cs.fontStyle+cs.fontFamily;if(!(k in ras)){cv.font=cs.fontStyle+' '+cs.fontWeight+' 100px '+cs.fontFamily;const m=cv.measureText('Hg'),a=m.fontBoundingBoxAscent,d=m.fontBoundingBoxDescent;ras[k]=a>0?a/(a+d):.81}return ras[k]};
+  const kotak=(x,y,w,h,c)=>{if(w>0&&h>0&&c)D.push({k:'r',x,y,w,h,c})};
+  const tulis=(s,r,cs)=>{const f=parseFloat(cs.fontSize),k=pdfKode(s),b=(parseInt(cs.fontWeight)||400)>=600;if(!k.length||!r.width)return;
+    const l=pdfLebar(k,b,f);D.push({k:'t',x:X(r),y:Y(r)+r.height*rasio(cs),a:Y(r),z:Y(r)+r.height,s:pdfTeks(k),f,b,i:cs.fontStyle==='italic',c:pdfWarna(cs.color)||'0 0 0',h:l?r.width/l*100:100});atom.push([Y(r)+1,Y(r)+r.height-1])};
+  const jalan=el=>{
+    const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden'||/^(STYLE|SCRIPT)$/.test(el.tagName))return;
+    const r=el.getBoundingClientRect(),x=X(r),y=Y(r),w=r.width,h=r.height;
+    if(el.tagName.toLowerCase()==='svg'){const u=w/12,q=(a,b)=>[x+a*u,y+b*u];D.push({k:'g',p:[q(2.3,6.4),q(4.7,8.8),q(9.7,3.4)],y,a:y,z:y+h});return}
+    if(el.tagName==='TR'||cs.breakInside==='avoid'||cs.pageBreakInside==='avoid'){if(h<900)atom.push([y,y+h,el.tagName==='TR'&&(/\bgrp\b/.test(el.className)||cs.breakAfter==='avoid')])}
+    if(el.tagName==='THEAD'){const t=el.closest('table').getBoundingClientRect();kepala.push({a:y,z:y+h,b:Y(t)+t.height})}
+    if((cs.breakBefore==='page'||cs.pageBreakBefore==='always')&&y>4)paksa.push(y);
+    kotak(x,y,w,h,pdfWarna(cs.backgroundColor));
+    [['Top',x,y,w,0],['Bottom',x,y+h,w,0],['Left',x,y,0,h],['Right',x+w,y,0,h]].forEach(([s,a,b,p,q])=>{
+      const t=parseFloat(cs['border'+s+'Width'])||0,g=cs['border'+s+'Style'],c=pdfWarna(cs['border'+s+'Color']);if(!t||g==='none'||g==='hidden'||!c)return;
+      const tengah=cs.borderCollapse==='collapse'&&/^T[DH]$/.test(el.tagName),o=tengah?t/2:0;
+      if(g==='dotted'&&p){D.push({k:'d',x:a,y:b-t/2,w:p,t,c,a:b-t,z:b});return}
+      if(p)kotak(a-o,s==='Top'?b-o:b-t+o,p+2*o,t,c);else kotak(s==='Left'?a-o:a-t+o,b-o,t,q+2*o,c)});
+    if(el.tagName==='LI'&&el.parentNode.tagName==='OL'){const n=[...el.parentNode.children].indexOf(el)+(+el.parentNode.getAttribute('start')||1)+'.',f=parseFloat(cs.fontSize),k=pdfKode(n),l=pdfLebar(k,false,f),lh=parseFloat(cs.lineHeight)||f*1.3;
+      D.push({k:'t',x:x-l-3,y:y+lh/2+f*.35,a:y,z:y+lh,s:pdfTeks(k),f,b:false,i:false,c:pdfWarna(cs.color)||'0 0 0',h:100})}
+    for(const n of el.childNodes){
+      if(n.nodeType===1){jalan(n);continue}if(n.nodeType!==3||!n.nodeValue.trim())continue;
+      const besar=cs.textTransform==='uppercase',R=document.createRange(),re=/\S+/g;let m;
+      while((m=re.exec(n.nodeValue))){
+        R.setStart(n,m.index);R.setEnd(n,m.index+m[0].length);const q=[...R.getClientRects()].filter(z=>z.width>0),T=v=>besar?v.toUpperCase():v;
+        if(q.length===1){tulis(T(m[0]),q[0],cs);continue}
+        for(let i=0;i<m[0].length;i++){R.setStart(n,m.index+i);R.setEnd(n,m.index+i+1);const z=R.getClientRects()[0];if(z)tulis(T(m[0][i]),z,cs)}
+      }
+    }
+  };
+  jalan(root);
+  return {D,atom,paksa,kepala,H:O.height};
+}
+function pdfHalaman(B,tinggi){
+  const P=[];let y=0,n=0;const {atom,paksa,kepala}=B;
+  while(y<B.H-1&&n++<300){
+    const kp=kepala.find(k=>k.a<y-1&&k.b>y+2&&k.z<=y+1),hk=kp?kp.z-kp.a:0,batas=y+tinggi-hk;let c=Math.min(batas,B.H);
+    const pk=paksa.filter(v=>v>y+2&&v<=c+1).sort((a,b)=>a-b)[0];
+    if(pk)c=pk;
+    else if(c<B.H){for(let u=0;u<400;u++){
+        const t=atom.filter(a=>a[0]<c-.6&&a[1]>c+.6).map(a=>a[0]).concat(atom.filter(a=>a[2]&&Math.abs(a[1]-c)<1.5).map(a=>a[0]));
+        if(!t.length)break;const m=Math.min(...t);if(m<=y+20){c=batas;break}c=m}}
+    P.push({y,z:c,kp});y=c;
+  }
+  return P;
+}
+/* html -> Blob PDF */
+function pdfBuat(html,judul){
+  const w=document.createElement('div');w.className='pdf-uk';w.setAttribute('aria-hidden','true');w.style.cssText='position:absolute;left:-12000px;top:0;width:190mm;background:#fff';
+  w.innerHTML='<style>.pdf-uk,.pdf-uk *{font-family:Arial,Helvetica,sans-serif!important}.pdf-uk .pr{padding:0!important}</style><div class="pr">'+html+'</div>';document.body.appendChild(w);
+  let B;try{B=pdfBaca(w.querySelector('.pr'))}finally{w.remove()}
+  const K=.75,mm=72/25.4,ML=10*mm,MT=12*mm,PH=297*mm,PW=210*mm,H=pdfHalaman(B,273*96/25.4),isi=[];
+  H.forEach(h=>{
+    let s='',warna='';const pakai=c=>{if(c!==warna){s+=c+' rg\n';warna=c}},ty=(v,g)=>pdfN(PH-MT-(v-g)*K),tx=v=>pdfN(ML+v*K);
+    const gambar=(a,z,g)=>{
+      for(const o of B.D){
+        if(o.k==='r'){const p=Math.max(o.y,a),q=Math.min(o.y+o.h,z);if(q-p<=0&&!(o.y>=a-.6&&o.y<=z+.6&&o.h<3))continue;const y1=q>p?p:o.y,t=q>p?q-p:o.h;if(o.h>=3&&t<.6)continue;pakai(o.c);s+=tx(o.x)+' '+ty(y1+t,g)+' '+pdfN(o.w*K)+' '+pdfN(t*K)+' re f\n';continue}
+        const m=(o.a+o.z)/2;if(m<a||m>=z)continue;
+        if(o.k==='t'){pakai(o.c);s+='BT /F'+((o.b?2:1)+(o.i?2:0))+' '+pdfN(o.f*K)+' Tf '+pdfN(Math.min(130,Math.max(60,o.h)))+' Tz 1 0 0 1 '+tx(o.x)+' '+ty(o.y,g)+' Tm '+o.s+' Tj ET\n'}
+        else if(o.k==='d')s+='q '+o.c+' RG '+pdfN(o.t*K)+' w ['+pdfN(o.t*K)+' '+pdfN(o.t*K*1.6)+'] 0 d '+tx(o.x)+' '+ty(o.y,g)+' m '+tx(o.x+o.w)+' '+ty(o.y,g)+' l S Q\n';
+        else s+='q 0.07 0.07 0.07 RG 1.1 w 1 J '+o.p.map((p,i)=>tx(p[0])+' '+ty(p[1],g)+(i?' l':' m')).join(' ')+' S Q\n';
+      }};
+    let atas=h.y;if(h.kp){gambar(h.kp.a,h.kp.z,h.kp.a);atas=h.y-(h.kp.z-h.kp.a)}
+    gambar(h.y,h.z,atas);isi.push(s);
+  });
+  const F=['Helvetica','Helvetica-Bold','Helvetica-Oblique','Helvetica-BoldOblique'],nF=3+isi.length*2,ob=[];
+  ob.push('<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count '+isi.length+' /Kids ['+isi.map((_,i)=>(3+i*2)+' 0 R').join(' ')+'] >>');
+  isi.forEach((s,i)=>{ob.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pdfN(PW)+' '+pdfN(PH)+'] /Resources << /Font << '+F.map((_,j)=>'/F'+(j+1)+' '+(nF+j)+' 0 R').join(' ')+' >> >> /Contents '+(4+i*2)+' 0 R >>','<< /Length '+s.length+' >>\nstream\n'+s+'endstream')});
+  F.forEach(f=>ob.push('<< /Type /Font /Subtype /Type1 /BaseFont /'+f+' /Encoding /WinAnsiEncoding >>'));
+  ob.push('<< /Title '+pdfTeks(pdfKode(judul||'Dokumen'))+' >>');
+  let t='%PDF-1.4\n';const L=ob.map((o,i)=>{const p=t.length;t+=(i+1)+' 0 obj\n'+o+'\nendobj\n';return p}),x=t.length;
+  t+='xref\n0 '+(ob.length+1)+'\n0000000000 65535 f \n'+L.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(ob.length+1)+' /Root 1 0 R /Info '+ob.length+' 0 R >>\nstartxref\n'+x+'\n%%EOF';
+  const b=new Blob([t],{type:'application/pdf'});b.hal=isi.length;return b;
+}
+function pdfNama(s){return (String(s||'Dokumen').replace(/\.(html|pdf)$/i,'').replace(/[^\p{L}\d ._-]+/gu,' ').replace(/\s+/g,' ').trim()||'Dokumen')+'.pdf'}
+function perangkatIos(){const u=navigator.userAgent||'';return /iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)}
+function pdfUnduh(b,nm){const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+/* iPhone/iPad: PDF siap, dibuka lewat menu Bagikan */
+function pdfSiap(b,nm){
+  window._pdf={b,nm};
+  openModal(`<h2>PDF siap</h2><div class="sub">${esc(nm)} · ${b.hal} halaman</div>
+  <div class="hint" style="margin-top:12px;font-size:.98rem;color:var(--ink)">Tekan tombol di bawah, lalu di menu yang muncul geser ke bawah dan pilih <b>Cetak</b>. Dari menu yang sama bisa juga <b>Simpan ke File</b> atau kirim lewat WhatsApp.</div>
+  <div class="btnrow"><button class="btn orange" onclick="pdfBagikan()">${ic('print')} Cetak atau kirim</button><button class="btn ghost" onclick="closeModal()">Tutup</button></div>`);
+}
+async function pdfBagikan(){
+  const {b,nm}=window._pdf||{};if(!b)return;const f=new File([b],nm,{type:'application/pdf'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return;console.warn('bagikan pdf',e)}
+  pdfUnduh(b,nm);toast('PDF disimpan. Buka dari File, lalu cetak');
 }
 </script>
 </body>
