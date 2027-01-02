@@ -3472,6 +3472,18 @@ html.staf .dk-i{display:none}
 .nb-z{grid-column:1/-1;margin:0}.nb-z[hidden]{display:none}
 .rk-gh .btn{min-height:44px;margin:0 0 6px}
 .nb-i .nb-z input{width:22px;height:22px;min-height:0;flex:none;padding:0}
+
+/* ===== v142: nomor seri ===== */
+.sn-k{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.sn-k h3{margin:0 0 2px;font-size:1.05rem}
+.sn-r{margin-top:12px}.sn-r>label{display:block;margin-bottom:6px;font-weight:700}
+.sn-i{display:flex;gap:8px}.sn-i input{flex:1;min-width:0;min-height:48px;padding:0 14px;border:1px solid var(--line-strong);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-variant-numeric:tabular-nums}
+.sn-i input:focus-visible{outline:3px solid var(--accent);outline-offset:1px}.sn-i .btn{flex:none;margin:0;min-height:48px}
+.sn-p{margin-top:6px;font-size:.92rem;color:var(--ink2)}.sn-p:empty{display:none}
+.sn-h{display:flex;flex-direction:column;gap:3px;margin:14px 0 6px;padding:12px 14px;border-radius:12px;border:1px solid}
+.sn-h.g{background:#E7F5EC;border-color:#1B7A43;color:#0F4A28}.sn-h.a{background:#FFF4DC;border-color:#9A6500;color:#5A3B00}.sn-h.r{background:#FDECEA;border-color:#B3261E;color:#7A1710}
+.pindai{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column}.pindai video{flex:1;min-height:0;width:100%;object-fit:cover}
+.pindai-g{position:absolute;left:5%;right:5%;top:calc(50% - 130px);height:150px;border:3px solid #fff;border-radius:14px;pointer-events:none}
+.pindai-b{background:#fff;color:var(--ink);padding:16px 16px calc(16px + env(safe-area-inset-bottom))}.pindai-t{font-size:1rem;line-height:1.45;overflow-wrap:anywhere}.pindai-a{display:flex;gap:8px;margin-top:12px}.pindai-a:empty{display:none}.pindai-a .btn{flex:1;min-height:48px;margin:0}.pindai-x{width:100%;min-height:48px;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -3484,7 +3496,7 @@ html.staf .dk-i{display:none}
   <button class="tb-btn" id="tbCari" onclick="cariModal('')" aria-label="Cari barang, pelanggan, nota" title="Cari cepat (/)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tbt">Cari<span class="tbt-p"> barang, pelanggan, nota</span></span></button>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
-<footer class="app-foot">Toko Charlie POS · versi 141</footer>
+<footer class="app-foot">Toko Charlie POS · versi 142</footer>
 <nav class="bnav" id="bnav" aria-label="Menu bawah"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="modal-bk" id="modalBk"><div class="modal" id="modalBox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -5555,6 +5567,7 @@ function resetPTime(){
 }
 function checkout(){
   if(!CART.length)return;
+  if(!snCek())return;   /* v142: nomor seri diingatkan */
   if(typeof dkGerbang==='function'&&!dkGerbang())return;   /* v133: staf menjual di bawah batas perlu PIN */
   if(typeof ambPayCek==='function'&&!ambPayCek())return;   /* v102: titipan wajib nama */
   /* Penjaga transaksi ganda: barang manual + nama pelanggan yang cocok dengan cicilan.
@@ -5627,7 +5640,7 @@ function checkout(){
         profit:(hjNet-(c.modal||0))*c.qty,dept,ket:kPay.ket||'',
         isManual:c.isManual||false,isSet:c.isSet||false,setIsi:c.setIsi||0,
         isBundle:c.isBundle||false,bundleId:c.bundleId||null,...((c.diskItem||0)>0&&c.diskKet?{diskKet:c.diskKet}:{}),
-        cust:kPay.cust||'',phone:kPay.phone||'',alamat:kPay.alamat||''});
+        cust:kPay.cust||'',phone:kPay.phone||'',alamat:kPay.alamat||'',...snTx(c)});
     }
     /* Stok — aturan sama dgn app lama. Jumlah yang BENAR-BENAR terpotong dicatat di
        transaksi (stokDipotong), karena stok dijepit di 0: menjual dari stok tercatat 0
@@ -5656,7 +5669,7 @@ function checkout(){
   /* Susun nota SEBELUM keranjang dikosongkan */
   const nota=buildNota(CART,sub,tot,pay,kPay);
   const notaPhone=(kPay.phone||'').replace(/\D/g,'').replace(/^0/,'62');
-  CART=[];kPay={diskPct:0,diskRp:0,cust:'',phone:'',alamat:'',ket:''};kStep='add';kQ='';kCartBuka=-1;window._payLain=false;
+  window._snLewat='';CART=[];kPay={diskPct:0,diskRp:0,cust:'',phone:'',alamat:'',ket:''};kStep='add';kQ='';kCartBuka=-1;window._payLain=false;
   render();
   const kemb=Math.max(0,pay-tot);
   openModal(`<div class="pay-ok"><div class="pay-ok-t">Transaksi tersimpan</div>
@@ -5681,7 +5694,7 @@ function buildNota(cart,sub,tot,pay,payInfo){
   L.push('');
   cart.forEach(c=>{
     const net=Math.max(0,c.hj-(c.diskItem||0));
-    L.push('• '+(c.isQuick?hqNama(c):pidNama(c.pid,c.nama))+' ×'+c.qty+': '+fmtRp(net*c.qty));
+    L.push('• '+(c.isQuick?hqNama(c):pidNama(c.pid,c.nama))+' ×'+c.qty+': '+fmtRp(net*c.qty));{const s=c.isQuick?'':snBaris(c);if(s)L.push(s)}
   });
   L.push('');
   if(tot<sub){L.push('Subtotal: '+fmtRp(sub));L.push('Diskon: −'+fmtRp(sub-tot))}
@@ -9713,7 +9726,7 @@ function cariEnter(e){if(e.key!=='Enter')return;e.preventDefault();
 function cariRun(q){
   const box=document.getElementById('cari_res');if(!box)return;
   const w=anaN(q).split(' ').filter(Boolean);
-  if(!w.length||anaN(q).length<2){box.innerHTML=`<div class="cari-empty">Ketik minimal 2 huruf. Contoh: <b>kulkas</b>, <b>BG12</b>, nama pelanggan, atau nomor HP.</div>`;return}
+  if(!w.length||anaN(q).length<2){box.innerHTML=`<div class="cari-empty">Ketik minimal 2 huruf. Contoh: <b>kulkas</b>, <b>BG12</b>, nama pelanggan, nomor HP, atau nomor seri elektronik.</div><div style="text-align:center"><button type="button" class="btn ghost sm" onclick="snCariModal()">Cek nomor seri</button></div>`;return}
   const hit=s=>{const t=anaN(s);return w.every(x=>t.includes(x))};
   const first=anaN(q);
   /* produk */
@@ -9752,7 +9765,7 @@ function cariRun(q){
       <div class="cari-m"><b>${esc(t.customer||'-')}</b><div class="meta">${t.sets||0} set · mulai ${fmtTglS(t.startDate)}${t.jenis?' · '+esc(t.jenis):''}</div></div>
       <div class="cari-s"><span class="badge ${t.status==='completed'?'n':scaffIsOverdue(t)?'r':'g'}">${t.status==='completed'?'Selesai':scaffIsOverdue(t)?'Telat':'Berjalan'}</span></div></div>`).join('');
   const more=(n,shown,act,lb)=>n>shown?`<button class="cari-more" onclick="${act}">${lb} (${n})</button>`:'';
-  const html=sec('Produk',pr.length,pH,more(pr.length,8,`closeModal();cariKeStok(${jsa(q)})`,'Lihat semua di Stok'))+
+  const html=snCariSec(q,sec)+sec('Produk',pr.length,pH,more(pr.length,8,`closeModal();cariKeStok(${jsa(q)})`,'Lihat semua di Stok'))+
     sec('Pelanggan',cs.length,cH,more(cs.length,5,`closeModal();custQ=${jsa(q)};go('customer')`,'Lihat semua di Pelanggan'))+
     sec('Cicilan, pesanan & tanda jadi',ci.length,iH)+sec('Pesanan custom',co.length,co.slice(0,5).map(t=>`<div class="cari-r" onclick="customDetailModal('${t.id}')">
       <div class="cari-m"><b>${esc(t.customer||'-')} · ${esc(t.itemType||'')}</b><div class="meta">Pesanan custom · ${fmtTglS(t.date)}${t.dims?' · '+esc(t.dims):''}</div></div>
@@ -13244,7 +13257,7 @@ function txNotaText(G){
       if((t.payment||0)>0){pay=t.payment;kemb=t.change||0}
     }else if(t.type==='furn-product'){
       const q=t.qty||1,h=Math.max(t.hjOri||0,t.hj||0),v=h*q;sub+=v;
-      L.push('• '+(txNama(t)||'Barang')+(t.warna?' ('+t.warna+')':'')+' ×'+q+': '+fmtRp(v));
+      L.push('• '+(txNama(t)||'Barang')+(t.warna?' ('+t.warna+')':'')+' ×'+q+': '+fmtRp(v));if(snTeks(t))L.push('   No. seri: '+snTeks(t));
     }else{sub+=t.hj||0;L.push('• '+(t.itemType||'Pesanan')+' ×1: '+fmtRp(t.hj||0))}
   });
   /* diskon dibagi per baris dan dibulatkan per baris: selisih 1-2 rupiah dikembalikan ke angka bulat */
@@ -17027,8 +17040,8 @@ function tkrAksiBar(G){
   box.insertAdjacentHTML('beforeend',`<div class="tx-aksi">
     <div class="amb-lb" style="margin-top:0">Barang di nota ini</div>
     ${rows.map(t=>{const ak=tkrAktif(t);
-      return `<div class="tx-aksi-r"><div class="t"><b>${lb(t)}</b><span class="meta">${fmtTglS(t.date)}${t.time?' '+esc(t.time):''}${jjTxCat(t)} · ${fmtRp(txAmount(t))}${ak.length?' · '+(ak.some(r=>r.jenis==='tukar')?'ditukar':'diretur')+' '+ak.map(r=>r.qty+' pada '+fmtTglS(r.tgl)).join(', '):''}</span></div>
-        <div class="b">${tkrBisa(t)?`<button class="btn ghost xs" onclick="tkrModal('${t.id}')">${ic('undo',13)} Tukar / retur</button>`:''}<button class="btn ghost xs tx-del" onclick="delTx('${t.id}')">${ic('trash',13)} Hapus</button></div></div>`}).join('')}
+      return `<div class="tx-aksi-r"><div class="t"><b>${lb(t)}</b><span class="meta">${fmtTglS(t.date)}${t.time?' '+esc(t.time):''}${jjTxCat(t)} · ${fmtRp(txAmount(t))}${ak.length?' · '+(ak.some(r=>r.jenis==='tukar')?'ditukar':'diretur')+' '+ak.map(r=>r.qty+' pada '+fmtTglS(r.tgl)).join(', '):''}${snTeks(t)?' · no. seri '+esc(snTeks(t)):''}</span></div>
+        <div class="b">${snTombol(t)}${tkrBisa(t)?`<button class="btn ghost xs" onclick="tkrModal('${t.id}')">${ic('undo',13)} Tukar / retur</button>`:''}<button class="btn ghost xs tx-del" onclick="delTx('${t.id}')">${ic('trash',13)} Hapus</button></div></div>`}).join('')}
   </div>`);
 }
 /* ---------- Form tukar / retur ---------- */
@@ -17048,13 +17061,14 @@ function tkrRender(){
   <div class="modetabs" style="margin-top:12px"><button type="button" class="${S.mode==='tukar'?'on':''}" onclick="tkrMode('tukar')">Tukar dengan barang lain</button><button type="button" class="${S.mode==='retur'?'on':''}" onclick="tkrMode('retur')">Retur, uang kembali</button></div>
   ${maxQ>1?`<div class="amb-lb">Jumlah yang dikembalikan</div>
     <div class="qtyctl tk-q"><button onclick="tkrQ(-1)" aria-label="Kurangi">−</button><span class="mn" id="tk_q">${S.q}</span><button onclick="tkrQ(1)" aria-label="Tambah">+</button></div><span class="meta" style="margin-left:8px">dari ${maxQ}</span>`:''}
+  <div id="tk_sn1">${snTkrHtml(t,S)}</div>
   <div class="amb-lb">Barang yang dikembalikan masuk ke</div>
   <div class="amb-tgl" id="tk_ke">${[['toko','Stok toko'],['gudang','Stok gudang'],['rusak','Rusak, tidak masuk stok']].map(([k,lb])=>`<button type="button" class="chip ${S.ke===k?'on':''}" onclick="tkrKe('${k}')">${lb}</button>`).join('')}</div>
   ${t.pid||t.isBundle?'':'<div class="hint" style="margin-top:4px">Barang ini diketik manual (tidak terhubung ke Stok), jadi stoknya tidak berubah.</div>'}
   ${S.mode==='tukar'?`<div class="amb-lb">Barang pengganti</div>
     <div id="tk_items"></div>
     <div class="searchbar" style="margin-top:6px"><input id="tk_cari" placeholder="Cari barang pengganti…" autocomplete="off" oninput="tkrCari(this.value)"></div>
-    <div id="tk_res"></div>
+    <div id="tk_res"></div><div id="tk_sn2"></div>
     ${A?`<label class="chk" style="margin-top:8px"><input type="checkbox" id="tk_titip" ${S.titip!==false?'checked':''} onchange="window._tk.titip=this.checked"><span>Barang pengganti ikut dititip<span class="sd">Tidak dicentang = dibawa pelanggan sekarang.</span></span></label>`:''}`:''}
   <div class="fld" style="margin-top:12px;max-width:220px"><label>Tanggal tukar / retur</label><input id="tk_tgl" type="date" value="${esc(S.tgl)}" max="${todayStr()}" min="${esc(t.date||'')}" onchange="window._tk.tgl=this.value||todayStr()"></div>
   <div id="tk_sum"></div>
@@ -17064,7 +17078,7 @@ function tkrRender(){
 function tkrMode(m){const S=window._tk;if(!S)return;S.mode=m;tkrRender()}
 function tkrKe(k){const S=window._tk;if(!S)return;S.ke=k;document.querySelectorAll('#tk_ke .chip').forEach((b,i)=>b.classList.toggle('on',['toko','gudang','rusak'][i]===k))}
 function tkrQ(d){const S=window._tk;if(!S)return;const t=DB.tx.find(x=>x.id===S.dari);if(!t)return;
-  S.q=Math.max(1,Math.min(tkrSisaQ(t),S.q+d));const e=document.getElementById('tk_q');if(e)e.textContent=S.q;tkrSum()}
+  S.q=Math.max(1,Math.min(tkrSisaQ(t),S.q+d));const e=document.getElementById('tk_q');if(e)e.textContent=S.q;const n=document.getElementById('tk_sn1');if(n)n.innerHTML=snTkrHtml(t,S);tkrSum()}
 function tkrCari(q){
   const box=document.getElementById('tk_res');if(!box)return;
   const w=anaN(q).split(' ').filter(Boolean);
@@ -17092,6 +17106,7 @@ function tkrItemsRender(){
       <input class="priceinput mn" inputmode="numeric" value="${fmtIn(it.harga||0)}" aria-label="Harga per pcs" oninput="liveDots(this);window._tk.items[${i}].harga=numOf(this.value);tkrSum()">
       <button class="btn ghost xs" onclick="window._tk.items.splice(${i},1);tkrItemsRender();tkrSum()" aria-label="Hapus barang">${ic('x',13)}</button></div>`}).join('')
     :'<div class="hint" style="margin:0 0 4px">Belum ada. Cari barangnya di bawah.</div>';
+  snTkrGanti();
 }
 function tkrItQ(i,d){const S=window._tk;if(!S||!S.items[i])return;S.items[i].qty=Math.max(1,S.items[i].qty+d);tkrItemsRender();tkrSum()}
 function tkrHitung(){
@@ -17138,7 +17153,7 @@ function tkrStokTambah(list,tanda,ket){
 function tkrSimpan(){
   const S=window._tk,h=tkrHitung();if(!S||!h)return;const t=h.t;
   if(!tkrBisa(t))return toast('Barang ini sudah dikembalikan semua');
-  const q=Math.max(1,Math.min(tkrSisaQ(t),S.q));
+  const q=Math.max(1,Math.min(tkrSisaQ(t),S.q));if(!S.snOk&&document.getElementById('tk_sn1'))S.snIn=snTkrIsi();
   if(S.mode==='tukar'){
     if(!S.items.length)return toast('Pilih barang pengganti, atau pilih Retur');
     for(const it of S.items){const p=DB.prod.find(x=>x.id===it.pid);
@@ -17148,13 +17163,15 @@ function tkrSimpan(){
   }
   const tgl=(document.getElementById('tk_tgl')||{}).value||S.tgl||todayStr(),tm=nowTime();
   if(tgl<(t.date||'')||tgl>todayStr())return toast('Tanggal tidak valid');
+  if(!snTkrCek())return;
+  const snU=snTxUnit(t),snR=(S.snIn||[]).map((s,i)=>({s,p:(snU[i]||snU[0]||{}).id||t.pid})).filter(x=>x.s);
   const tk=uid(),cust=t.cust||t.customer||'',ph=t.phone||'',al=t.alamat||t.address||'';
   const sb=tkrStokBalik(t,q,S.ke);
   const ret={id:uid(),type:'furn-product',date:tgl,time:tm,pid:t.pid||null,pName:t.pName||'Barang',warna:t.warna||null,note:'',
     modal:+t.modal||0,hj:+t.hj||0,hjOri:+t.hjOri||+t.hj||0,diskon:0,qty:-q,profit:((+t.hj||0)-(+t.modal||0))*(-q),dept:t.dept||deptOfTx(t),
     ket:(S.mode==='tukar'?'Tukar':'Retur')+', dibeli '+fmtTglS(t.date),isManual:!!t.isManual,isSet:!!t.isSet,setIsi:t.setIsi||0,
     isBundle:!!t.isBundle,bundleId:t.bundleId||null,cust,phone:ph,alamat:al,
-    retur:{dari:t.id,tgl:t.date,jenis:S.mode,ke:S.ke,tk},stokRetur:sb,...jjOlehO()};
+    retur:{dari:t.id,tgl:t.date,jenis:S.mode,ke:S.ke,tk},stokRetur:sb,...(snR.length?{sn:snR}:{}),...jjOlehO()};
   DB.tx.push(ret);
   tkrStokTambah(sb,1,(S.mode==='tukar'?'Tukar':'Retur')+(cust?' '+cust:''));
   const baru=[];
@@ -17164,7 +17181,7 @@ function tkrSimpan(){
     baru.push({id:uid(),type:'furn-product',date:tgl,time:tm,pid:p.id,pName:p.nama+(it.warna?' ('+it.warna+')':''),warna:it.warna||null,note:'',
       modal:+p.modal||0,hj:h,hjOri:Math.max(h,+p.jual||0),diskon:Math.max(0,(+p.jual||0)-h),qty,profit:(h-(+p.modal||0))*qty,dept:prodDept(p),
       ket:'Tukar dari '+(t.pName||'barang'),isManual:false,isSet:false,setIsi:0,isBundle:false,bundleId:null,cust,phone:ph,alamat:al,
-      tukar:{tk,dari:t.id},stokDipotong:(e.qty>0||e.g>0||e.wQty>0||e.wG>0)?[e]:[]});
+      tukar:{tk,dari:t.id},...snTx({pid:p.id,qty,sn:it.sn}),stokDipotong:(e.qty>0||e.g>0||e.wQty>0||e.wG>0)?[e]:[]});
   });
   baru.forEach(x=>DB.tx.push(x));
   /* barang masih dititip: perbarui daftar Pengambilan */
@@ -17215,8 +17232,8 @@ function tkrNotaText(G){
   const balik=R.reduce((s,x)=>s+(+x.hj||0)*Math.abs(+x.qty||1),0),baru=B.reduce((s,x)=>s+txAmount(x),0),sel=baru-balik;
   L.push(B.length?'Penukaran barang di *Toko Charlie*:':'Pengembalian barang di *Toko Charlie*:');
   L.push('');L.push('Dikembalikan:');
-  R.forEach(x=>L.push('• '+tkrNamaTx(x)+' ×'+Math.abs(+x.qty||1)+': '+fmtRp((+x.hj||0)*Math.abs(+x.qty||1))+(x.retur&&x.retur.tgl?' (dibeli '+waTgl(x.retur.tgl)+')':'')));
-  if(B.length){L.push('');L.push('Diganti dengan:');B.forEach(x=>L.push('• '+tkrNamaTx(x)+' ×'+(+x.qty||1)+': '+fmtRp(txAmount(x))))}
+  R.forEach(x=>L.push('• '+tkrNamaTx(x)+' ×'+Math.abs(+x.qty||1)+': '+fmtRp((+x.hj||0)*Math.abs(+x.qty||1))+(x.retur&&x.retur.tgl?' (dibeli '+waTgl(x.retur.tgl)+')':'')+(snTeks(x)?'\n   No. seri: '+snTeks(x):'')));
+  if(B.length){L.push('');L.push('Diganti dengan:');B.forEach(x=>L.push('• '+tkrNamaTx(x)+' ×'+(+x.qty||1)+': '+fmtRp(txAmount(x))+(snTeks(x)?'\n   No. seri: '+snTeks(x):'')))}
   L.push('');
   L.push(sel>0?'*Tambah bayar: '+fmtRp(sel)+'*':sel<0?'*Uang dikembalikan: '+fmtRp(-sel)+'*':'*Tidak ada selisih harga*');
   if(B.some(x=>tkrAmb(x)))L.push('Barang pengganti kami simpan di toko sampai diambil.');
@@ -18435,7 +18452,7 @@ function vKasir(){
   const banding=kCmpMode||CMP.length;
   return `
   <div class="pagehead"><div><h1>Kasir</h1><p>Pilih barang, lalu tekan Bayar.</p></div>
-    <div class="ph-act"><button type="button" class="btn ghost" onclick="tutupKasirModal()">${ic('laci')} Tutup kasir${typeof tkasSudah==='function'&&tkasSudah()?' <span class="badge g">sudah</span>':''}</button></div></div>${tahanDb().length?`<div class="th-hp">${tahanBlok()}</div>`:''}
+    <div class="ph-act"><button type="button" class="btn ghost" onclick="snCariModal()">${ic('search')} Cek nomor seri</button><button type="button" class="btn ghost" onclick="tutupKasirModal()">${ic('laci')} Tutup kasir${typeof tkasSudah==='function'&&tkasSudah()?' <span class="badge g">sudah</span>':''}</button></div></div>${tahanDb().length?`<div class="th-hp">${tahanBlok()}</div>`:''}
   <div class="kgrid k111"><div class="kmain">
     ${kCariKartu()}
     <div class="card">
@@ -18503,6 +18520,7 @@ function vKasirPay(){
       <div class="pl-s"><span>Jumlah</span><b class="mn">${fmtRp(sub)}</b></div></div>
       ${dkTotalBaris()}
       <div class="pay-tot"><span>Total bayar</span><b class="mn" id="pTot">${fmtRp(tot)}</b></div>
+      ${snPayHtml()}
     </div>
     <div class="by-r">
     <div class="card">
@@ -21058,8 +21076,13 @@ function foldPasang(){
 (function(){const _r=render;render=function(){const x=_r.apply(this,arguments);try{foldPasang()}catch(e){console.warn('fold',e)}return x};try{foldPasang()}catch(e){}})();
 
 /* ===================== v107: CATATAN VERSI ===================== */
-const APP_VERSI='141';
+const APP_VERSI='142';
 const CATATAN_VERSI=[
+ {v:'142',tgl:'2 Jan 2027',baru:[
+   'Nomor seri elektronik: dicatat saat menjual speaker, TV, kulkas, freezer, mesin cuci, dan dispenser. Bisa diketik atau dipindai dengan kamera.',
+   'Cek nomor seri di Kasir: memastikan barang yang dibawa pelanggan memang dijual di toko ini.',
+   'Tukar / retur: nomor unit yang dibawa dicocokkan dengan yang dijual, dan diberi peringatan kalau beda.'],
+  uji:['Kasir: jual satu speaker, isi nomor serinya, lalu tekan Cek nomor seri dan cari nomor itu.']},
  {v:'141',tgl:'31 Des 2026',baru:[
    'Tombol Simpan PDF menghasilkan file PDF, bukan HTML lagi.',
    'Mencetak dari iPhone: aplikasi menyiapkan PDF, lalu dibuka lewat menu Bagikan untuk dicetak atau dikirim.'],
@@ -24731,6 +24754,168 @@ async function pdfBagikan(){
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return;console.warn('bagikan pdf',e)}
   pdfUnduh(b,nm);toast('PDF disimpan. Buka dari File, lalu cetak');
 }
+</script>
+<script>
+/* ===================== NOMOR SERI ELEKTRONIK (v142) =====================
+   t.sn = [{s:'NOMOR', p:pid}] di transaksi jual dan retur. Dicatat waktu dijual (tidak wajib, hanya diingatkan),
+   dicocokkan waktu tukar/retur, dan bisa dicari. Nomor di serah terima cicilan (c.dibawa.seri) ikut dicari. */
+const SN_MULAI='2027-01-02';
+const SN_JENIS=/speaker|\btv\b|televisi|kulkas|freezer|showcase|mesin cuci|dispenser|\bac\b/i;
+function snWajib(p){return !!p&&prodDept(p)==='elektronik'&&SN_JENIS.test([p.jenis,p.nama].join(' '))}
+/* huruf O dan angka 0, huruf I dan angka 1 sering tertukar waktu diketik: dianggap sama */
+function snKunci(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O/g,'0').replace(/I/g,'1')}
+function snRapi(s){return String(s||'').toUpperCase().replace(/\s+/g,' ').trim().slice(0,40)}
+function snTeks(t){return (t&&Array.isArray(t.sn)?t.sn:[]).map(x=>x.s).filter(Boolean).join(', ')}
+/* daftar unit yang perlu nomor: satu baris keranjang bisa berisi beberapa unit atau paket */
+function snUnit(c){
+  const cari=id=>DB.prod.find(p=>p.id===id),o=[],tambah=(p,n)=>{if(snWajib(p))for(let i=0;i<n&&o.length<40;i++)o.push(p)};
+  if(c.isBundle&&c.bundleItems)c.bundleItems.forEach(it=>tambah(cari(it.pid),(it.qty||1)*(c.qty||1)));
+  else if(c.pid)tambah(cari(c.pid),(c.isSet&&c.setIsi?c.setIsi:1)*(c.qty||1));
+  return o;
+}
+function snTx(c){const a=snUnit(c).map((p,i)=>({s:snRapi((c.sn||[])[i]),p:p.id})).filter(x=>x.s);return a.length?{sn:a}:{}}
+function snBaris(c){const a=(snTx(c).sn||[]).map(x=>x.s);return a.length?'   No. seri: '+a.join(', '):''}
+/* riwayat satu nomor, urut dari yang lama */
+function snRiwayat(s){
+  const k=snKunci(s),o=[];if(k.length<3)return o;
+  DB.tx.forEach((t,i)=>{if((t.sn||[]).some(x=>snKunci(x.s)===k)){const e=t.sn.find(x=>snKunci(x.s)===k),p=DB.prod.find(q=>q.id===e.p);o.push({j:t.retur?'kembali':'jual',t,i,tgl:t.date,jam:t.time||'',nama:p?namaLengkap(p):txNama(t)||'Barang',cust:t.cust||t.customer||'',s:e.s})}});
+  DB.cicilan.forEach((c,i)=>{const d=c.dibawa;if(d&&String(d.seri||'').split(/[,;\/\n]+/).some(v=>snKunci(v)===k))o.push({j:'cicil',c,i,tgl:d.tgl||c.tanggalMulai||'',jam:'',nama:c.namaBarang||'Barang',cust:c.customer||'',s:String(d.seri)})});
+  return o.sort((a,b)=>String(a.tgl).localeCompare(String(b.tgl))||String(a.jam).localeCompare(String(b.jam))||a.i-b.i);
+}
+/* nomor yang sedang berada di tangan pelanggan */
+function snTerjual(s){const r=snRiwayat(s),e=r[r.length-1];return e&&e.j!=='kembali'?e:null}
+function snKet(e){return (e.j==='kembali'?'dikembalikan ':e.j==='cicil'?'dibawa lewat cicilan ':'dijual ')+fmtTglS(e.tgl)+(e.cust?' ke '+e.cust:'').replace(' ke ',e.j==='kembali'?' oleh ':' ke ')}
+function snInput(id,v,isi,lb){return `<div class="sn-i"><input id="${id}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" value="${esc(v||'')}" placeholder="nomor di stiker unit" aria-label="Nomor seri ${esc(lb)}" oninput="${isi}">${snBisaPindai()?`<button type="button" class="btn ghost" onclick="snPindai('${id}')">Pindai</button>`:''}</div>`}
+
+/* ---------- Kasir ---------- */
+function snPayHtml(){
+  const R=[];CART.forEach((c,i)=>snUnit(c).forEach((p,u,A)=>R.push({i,u,p,n:A.length})));if(!R.length)return '';
+  return `<div class="sn-k"><h3>Nomor seri</h3><div class="meta">Lihat stiker di belakang unit atau di dosnya. Berguna kalau nanti ada yang mau tukar barang.</div>
+    ${R.map(r=>`<div class="sn-r"><label for="sn_${r.i}_${r.u}">${pidHtml(r.p.id,r.p.nama)}${r.n>1?' <span class="meta">unit '+(r.u+1)+'</span>':''}</label>${snInput('sn_'+r.i+'_'+r.u,(CART[r.i].sn||[])[r.u],`snKasir(${r.i},${r.u},this.value)`,r.p.nama+' unit '+(r.u+1))}<div class="sn-p" id="snp_${r.i}_${r.u}">${snPeringatan((CART[r.i].sn||[])[r.u])}</div></div>`).join('')}</div>`;
+}
+function snPeringatan(s){const e=snTerjual(s);return e?`<span class="badge r">sudah tercatat terjual</span> ${esc(snKet(e))}`:''}
+function snKasir(i,u,v){const c=CART[i];if(!c)return;if(!c.sn)c.sn=[];c.sn[u]=v;for(let k=0;k<u;k++)if(c.sn[k]==null)c.sn[k]='';const o=document.getElementById('snp_'+i+'_'+u);if(o)o.innerHTML=snPeringatan(v)}
+function snCek(){
+  const tanda=JSON.stringify(CART.map(c=>[c.pid,c.qty,c.sn]));if(window._snLewat===tanda)return true;
+  const kosong=[],ganda=[],lihat={};
+  CART.forEach(c=>snUnit(c).forEach((p,u)=>{const s=snRapi((c.sn||[])[u]);if(!s)return kosong.push(p);const k=snKunci(s),e=snTerjual(s);if(e)ganda.push(s+': '+snKet(e));else if(lihat[k])ganda.push(s+': ditulis dua kali di belanjaan ini');lihat[k]=1}));
+  if(!kosong.length&&!ganda.length)return true;window._snTanda=tanda;
+  openModal(`<h2>${ganda.length?'Cek nomor seri':'Nomor seri belum diisi'}</h2>
+    ${ganda.length?`<div class="sub">Nomor ini tidak wajar:</div>${ganda.map(g=>`<div class="bl"><span>${esc(g)}</span></div>`).join('')}`:''}
+    ${kosong.length?`<div class="sub" ${ganda.length?'style="margin-top:12px"':''}>${kosong.length} unit belum ada nomornya: ${esc([...new Set(kosong.map(p=>namaLengkap(p)))].join(', '))}. Tanpa nomor, nanti tidak bisa dibuktikan barangnya dari toko.</div>`:''}
+    <div class="btnrow"><button class="btn dark" onclick="closeModal();const e=document.querySelector('.sn-k .sn-i input');if(e)e.focus()">Isi dulu</button><button class="btn ghost" onclick="window._snLewat=window._snTanda;closeModal();checkout()">Simpan saja</button></div>`);
+  return false;
+}
+
+/* ---------- Isi atau betulkan belakangan ---------- */
+function snTxUnit(t){
+  const P=id=>DB.prod.find(x=>x.id===id),b=t.isBundle&&t.bundleId?(DB.bundles||[]).find(x=>x.id===t.bundleId):null;
+  const U=snUnit({pid:t.pid,qty:Math.abs(+t.qty||1),isSet:t.isSet,setIsi:t.setIsi,isBundle:!!b,bundleItems:b?b.items||b.bundleItems||[]:null});
+  (t.sn||[]).forEach((x,i)=>{if(!U[i]&&P(x.p))U[i]=P(x.p)});return U.filter(Boolean);
+}
+function snTombol(t){if(t.type!=='furn-product'||t.retur)return '';return snTxUnit(t).length?`<button class="btn ghost xs" onclick="snModal('${t.id}')">${snTeks(t)?'Ubah':'Isi'} nomor seri</button>`:''}
+function snModal(id){
+  const t=DB.tx.find(x=>x.id===id);if(!t)return;const U=snTxUnit(t);
+  openModal(`<h2>Nomor seri</h2><div class="sub">${esc(txNama(t)||'Barang')} · dijual ${fmtTglS(t.date)}${t.cust?' · '+esc(t.cust):''}</div>
+  ${U.map((p,i)=>`<div class="sn-r"><label for="snm_${i}">${esc(namaLengkap(p))}${U.length>1?' unit '+(i+1):''}</label>${snInput('snm_'+i,((t.sn||[])[i]||{}).s,'',p.nama+' unit '+(i+1))}</div>`).join('')}
+  <div class="btnrow"><button class="btn orange" onclick="snSimpan('${id}')">${ic('check')} Simpan</button><button class="btn ghost" onclick="closeModal()">Batal</button></div>`);
+}
+function snSimpan(id){
+  if(typeof tabBolehSimpan==='function'&&!tabBolehSimpan())return;
+  const t=DB.tx.find(x=>x.id===id);if(!t)return;const U=snTxUnit(t),a=U.map((p,i)=>({s:snRapi(document.getElementById('snm_'+i).value),p:p.id})).filter(x=>x.s);
+  for(const x of a){const e=snTerjual(x.s);if(e&&e.t!==t)return toast(x.s+' sudah tercatat '+snKet(e))}
+  if(a.length)t.sn=a;else delete t.sn;saveTx();closeModal();render();toast(a.length?'Nomor seri disimpan':'Nomor seri dihapus');
+}
+
+/* ---------- Cek nomor seri ---------- */
+function snCariModal(q){
+  openModal(`<h2>Cek nomor seri</h2><div class="sub">Untuk memastikan barang yang dibawa pelanggan memang dijual di toko ini.</div>
+  <div class="sn-r" style="margin-top:12px"><label for="sn_q">Nomor seri</label>${snInput('sn_q',q||'','snCari(this.value)','yang dicek')}</div><div id="sn_h" aria-live="polite"></div>
+  <div class="btnrow"><button class="btn ghost" onclick="closeModal()">Tutup</button></div>`);
+  snCari(q||'');setTimeout(()=>{const e=document.getElementById('sn_q');if(e)e.focus()},40);
+}
+function snCari(q){
+  const o=document.getElementById('sn_h');if(!o)return;const k=snKunci(q);
+  if(k.length<4){o.innerHTML='<div class="hint" style="margin-top:12px">Ketik nomor lengkapnya, paling sedikit 4 huruf atau angka.</div>';return}
+  const R=snRiwayat(q);
+  if(R.length){const e=R[R.length-1];
+    o.innerHTML=`<div class="sn-h ${e.j==='kembali'?'a':'g'}"><b>${e.j==='kembali'?'Dari toko ini, tapi sudah dikembalikan':'Dijual di toko ini'}</b><span>${esc(e.nama)}</span></div>${R.slice().reverse().map(x=>`<div class="rowitem${x.t?' tap':''}" ${x.t?`onclick="txTap('${x.t.id}')"`:`onclick="cicDetailModal('${x.c.id}')"`}><div><div class="ttl">${x.j==='kembali'?'Dikembalikan':x.j==='cicil'?'Dibawa lewat cicilan':'Dijual'} ${fmtTglS(x.tgl)}</div><div class="meta">${esc([x.nama,x.cust].filter(Boolean).join(' · '))}</div></div></div>`).join('')}`;return}
+  const M=[];DB.tx.forEach(t=>(t.sn||[]).forEach(x=>{if(!t.retur&&snKunci(x.s).includes(k))M.push({t,s:x.s})}));
+  o.innerHTML=`<div class="sn-h r"><b>Nomor ini tidak ada di catatan penjualan</b><span>Nomor seri baru dicatat sejak ${fmtTglS(SN_MULAI)}. Barang yang dijual sebelum itu, atau yang nomornya tidak diisi, juga tidak akan ketemu.</span></div>${M.length?`<div class="mh">Yang mirip</div>${M.slice(0,6).map(x=>`<button type="button" class="chip" onclick="document.getElementById('sn_q').value=${jsa(x.s)};snCari(${jsa(x.s)})">${esc(x.s)}</button>`).join(' ')}`:''}`;
+}
+function snCariSec(q,sec){
+  const k=snKunci(q);if(k.length<4)return '';const M=[];for(let i=DB.tx.length-1;i>=0&&M.length<6;i--){const t=DB.tx[i];(t.sn||[]).forEach(x=>{if(snKunci(x.s).includes(k))M.push({t,s:x.s})})}
+  return sec('Nomor seri',M.length,M.map(x=>`<div class="cari-r" onclick="snCariModal(${jsa(x.s)})"><div class="cari-m"><b>${esc(x.s)}</b><div class="meta">${esc([txNama(x.t)||'Barang',(x.t.retur?'dikembalikan ':'dijual ')+fmtTglS(x.t.date),x.t.cust].filter(Boolean).join(' · '))}</div></div></div>`).join(''));
+}
+
+/* ---------- Tukar / retur ---------- */
+function snTkrHtml(t,S){
+  const U=snTxUnit(t);if(!U.length)return '';const n=Math.min(U.length,Math.max(1,Math.round(U.length/Math.max(1,+t.qty||1))*S.q)),ada=snTeks(t);if(!S.sn)S.sn=[];
+  return `<div class="amb-lb">Nomor seri unit yang dibawa pelanggan</div><div class="meta">${ada?'Yang dijual: <b>'+esc(ada)+'</b>':'Waktu dijual nomornya tidak dicatat, jadi tidak bisa dicocokkan.'}</div>
+    ${Array.from({length:n},(_,i)=>`<div class="sn-r">${n>1?`<label for="snt_${i}">Unit ${i+1}</label>`:''}${snInput('snt_'+i,S.sn[i],`snTkr(${i},this.value)`,'yang dibawa')}<div class="sn-p" id="sntp_${i}">${snCocokHtml(t,S.sn[i])}</div></div>`).join('')}`;
+}
+/* 'cocok' | 'beda' | 'tanpa' (waktu dijual tidak dicatat) | '' kosong */
+function snCocok(t,s){const k=snKunci(s);if(!k)return '';const A=(t.sn||[]).map(x=>snKunci(x.s));return A.includes(k)?'cocok':A.length>=snTxUnit(t).length?'beda':'tanpa'}
+function snCocokHtml(t,s){
+  const c=snCocok(t,s);if(!c)return '';if(c==='cocok')return '<span class="badge g">cocok dengan yang dijual</span>';
+  const e=snTerjual(s);return (c==='beda'?'<span class="badge r">beda dari yang dijual</span>':'<span class="badge a">tidak bisa dicocokkan</span>')+(e?' Nomor ini '+esc(snKet(e))+' ('+esc(e.nama)+')':c==='beda'?' Nomor ini tidak ada di catatan penjualan toko':'');
+}
+function snTkr(i,v){const S=window._tk;if(!S)return;S.sn=S.sn||[];S.sn[i]=v;S.snOk=0;const t=DB.tx.find(x=>x.id===S.dari),o=document.getElementById('sntp_'+i);if(o)o.innerHTML=snCocokHtml(t,v)}
+function snTkrIsi(){return [...document.querySelectorAll('[id^="snt_"]')].map(e=>snRapi(e.value))}
+function snTkrGanti(){
+  const S=window._tk,o=document.getElementById('tk_sn2');if(!S||!o)return;
+  const R=[];(S.mode==='tukar'?S.items:[]).forEach((it,i)=>snUnit({pid:it.pid,qty:it.qty}).forEach((p,u,A)=>R.push({i,u,p,n:A.length})));
+  o.innerHTML=R.length?`<div class="amb-lb">Nomor seri barang pengganti</div>${R.map(r=>`<div class="sn-r"><label for="sng_${r.i}_${r.u}">${esc(namaLengkap(r.p))}${r.n>1?' unit '+(r.u+1):''}</label>${snInput('sng_'+r.i+'_'+r.u,(S.items[r.i].sn||[])[r.u],`snTkrG(${r.i},${r.u},this.value)`,r.p.nama)}</div>`).join('')}`:'';
+}
+function snTkrG(i,u,v){const it=window._tk&&window._tk.items[i];if(!it)return;it.sn=it.sn||[];for(let k=0;k<u;k++)if(it.sn[k]==null)it.sn[k]='';it.sn[u]=v;window._tk.snOk=0}
+function snTkrCek(){
+  const S=window._tk,t=DB.tx.find(x=>x.id===S.dari);if(!S||S.snOk||!snTxUnit(t).length)return true;
+  const V=snTkrIsi(),beda=V.filter(v=>snCocok(t,v)==='beda'),tanpa=V.filter(v=>snCocok(t,v)==='tanpa'),kosong=V.filter(v=>!v).length,adaJual=!!snTeks(t);
+  const ganti=(S.mode==='tukar'?S.items:[]).reduce((s,it)=>s+snUnit({pid:it.pid,qty:it.qty}).length-(snTx({pid:it.pid,qty:it.qty,sn:it.sn}).sn||[]).length,0);
+  if(!beda.length&&!tanpa.length&&!kosong&&!ganti)return true;
+  openModal(`<h2>${beda.length?'Nomor serinya beda':'Cek nomor seri dulu'}</h2>
+    ${beda.length?`<div class="sn-h r"><b>Unit ini bukan yang dijual di transaksi ini</b><span>Dibawa: ${esc(beda.join(', '))}. Dijual: ${esc(snTeks(t))}.</span></div>`:''}
+    ${tanpa.length||(kosong&&!adaJual)?'<div class="sub">Waktu dijual nomornya tidak dicatat. Cocokkan lewat nota, dos, atau ciri barangnya sebelum ditukar.</div>':''}
+    ${kosong&&adaJual?'<div class="sub">Nomor unit yang dibawa belum diisi. Yang dijual: <b>'+esc(snTeks(t))+'</b>.</div>':''}
+    ${ganti?`<div class="sub" style="margin-top:8px">${ganti} unit barang pengganti belum ada nomor serinya.</div>`:''}
+    <div class="btnrow"><button class="btn dark" onclick="tkrRender()">Kembali</button><button class="btn ghost" onclick="window._tk.snOk=1;tkrRender();tkrSimpan()">${beda.length?'Tetap lanjutkan':'Lanjutkan'}</button></div>`);
+  return false;
+}
+
+/* ---------- Pemindai kamera ---------- */
+function snBisaPindai(){return !!(window.isSecureContext&&/^https?:$/.test(location.protocol)&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}
+let _pd=null;
+function snPindaiMuat(){return window.tcPindai?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='pindai-1.js';s.onload=()=>window.tcPindai?ok():no(new Error('kosong'));s.onerror=()=>{s.remove();no(new Error('unduh'))};document.head.appendChild(s)})}
+async function snPindai(id){
+  snPindaiTutup();const w=document.createElement('div');w.className='pindai';w.setAttribute('role','dialog');w.setAttribute('aria-label','Pindai nomor seri');
+  w.innerHTML=`<video playsinline muted autoplay></video><div class="pindai-g" aria-hidden="true"></div><div class="pindai-b"><div class="pindai-t" aria-live="polite">Menyalakan kamera...</div><div class="pindai-a"></div><button type="button" class="btn ghost pindai-x" onclick="snPindaiTutup()">Tutup</button></div>`;
+  document.body.appendChild(w);const S=_pd={w,id,st:null,tm:0,mati:false},T=w.querySelector('.pindai-t');w.querySelector('.pindai-x').focus();
+  try{
+    const m=snPindaiMuat(),st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    if(S.mati){st.getTracks().forEach(x=>x.stop());return}
+    S.st=st;const v=w.querySelector('video');v.srcObject=st;await v.play().catch(()=>{});await m;if(S.mati)return;
+    T.textContent='Arahkan garis batang nomor seri (S/N) ke dalam kotak.';snPindaiJalan(S);
+  }catch(e){if(S.mati)return;console.warn('pindai',e);T.textContent=e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Kamera belum diizinkan. Izinkan kamera di pengaturan browser, atau ketik nomornya.':e&&e.message==='unduh'?'Pemindai belum terunduh. Sambungkan internet sekali, atau ketik nomornya.':'Kamera tidak bisa dipakai. Ketik nomornya saja.'}
+}
+function snPindaiJalan(S){
+  const v=S.w.querySelector('video'),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});let sama='',n=0,putar=0;
+  const sekali=()=>{if(S.mati)return;
+    if(v.videoWidth){const vw=v.videoWidth,vh=v.videoHeight,w=Math.round(vw*.9),h=Math.round(Math.min(vh*.5,w*.6)),sk=Math.min(1,1100/w);c.width=Math.round(w*sk);c.height=Math.round(h*sk);x.drawImage(v,(vw-w)/2,(vh-h)/2,w,h,0,0,c.width,c.height);
+      let r='';try{r=window.tcPindai(x.getImageData(0,0,c.width,c.height))}catch(e){}
+      r=snRapi(r);if(snKunci(r).length>=4){if(r===sama)n++;else{sama=r;n=1}if(n>=2)return snPindaiHasil(S,r)}}
+    S.tm=setTimeout(sekali,140)};
+  sekali();
+}
+/* dos sering punya beberapa kode batang, jadi hasilnya dikonfirmasi dulu */
+function snPindaiHasil(S,r){
+  S.w.querySelector('.pindai-t').innerHTML='Terbaca <b>'+esc(r)+'</b>. Cocokkan dengan tulisan S/N di stiker.';
+  S.w.querySelector('.pindai-a').innerHTML='<button type="button" class="btn orange">Pakai</button><button type="button" class="btn ghost">Pindai lagi</button>';
+  const [a,b]=S.w.querySelectorAll('.pindai-a button');a.onclick=()=>{const e=document.getElementById(S.id);snPindaiTutup();if(e){e.value=r;e.dispatchEvent(new Event('input',{bubbles:true}));e.focus({preventScroll:true})}};
+  b.onclick=()=>{S.w.querySelector('.pindai-a').innerHTML='';S.w.querySelector('.pindai-t').textContent='Arahkan garis batang nomor seri (S/N) ke dalam kotak.';snPindaiJalan(S)};a.focus();
+}
+function snPindaiTutup(){const S=_pd;_pd=null;if(!S)return;S.mati=true;clearTimeout(S.tm);if(S.st)S.st.getTracks().forEach(t=>t.stop());S.w.remove()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&_pd){e.stopImmediatePropagation();e.preventDefault();snPindaiTutup()}},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)snPindaiTutup()});
 </script>
 </body>
 </html>
